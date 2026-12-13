@@ -1,0 +1,726 @@
+/**
+ * Textos de interfaz en los dos idiomas.
+ * `es` es la referencia: `en` debe tener exactamente la misma forma.
+ */
+export const es = {
+  locale: "es-MX",
+  meta: {
+    title: "Dubai Outfits · Kurtis y blusas bordadas a mano para todo México",
+    description:
+      "Kurtis y blusas bordadas a mano con diseños florales. Envío gratis desde $1,000 en la Ciudad de México y cambios en 30 días.",
+  },
+
+  a11y: {
+    skipToContent: "Saltar al contenido",
+    logoHome: "Dubai Outfits, ir al inicio",
+    closeNotification: "Cerrar notificación",
+    closeViewer: "Cerrar visor",
+    cartLabel: (count: number) => `Bolsa de compras: ${count} ${count === 1 ? "artículo" : "artículos"}`,
+    openMenu: "Abrir menú",
+    closeMenu: "Cerrar menú",
+    mobileMenu: "Menú móvil",
+    mainNav: "Principal",
+    filterBy: "Filtrar por ocasión",
+    colorGroup: "Color",
+    sizeGroup: "Talla",
+    favorites: "Guardar en favoritos",
+    unfavorites: "Quitar de favoritos",
+    dialog: "Reseña de producto",
+    carousel: "Reseñas de clientas",
+    slide: (index: number, total: number) => `${index} de ${total}`,
+    prevReview: "Reseña anterior",
+    nextReview: "Reseña siguiente",
+    pauseReviews: "Pausar reseñas automáticas",
+    resumeReviews: "Reanudar reseñas automáticas",
+    pickReview: (index: number) => `Ver reseña ${index}`,
+    ratingDistribution: "Distribución de calificaciones",
+    reviewCarouselRegion: "carrusel",
+    slideRole: "diapositiva",
+  },
+
+  announcement: {
+    text: "Envío gratis en la CDMX en compras desde $1,000",
+  },
+
+  nav: {
+    links: [
+      { label: "Colección", href: "#coleccion" },
+      { label: "El oficio", href: "#oficio" },
+      { label: "Galería", href: "#lookbook" },
+      { label: "Reseñas", href: "#resenas" },
+      { label: "Preguntas", href: "#faq" },
+    ],
+    shopNow: "Comprar ahora",
+    switchTo: "Switch to English",
+    switchLabel: "Cambiar idioma a inglés",
+    langShort: "EN",
+  },
+
+  hero: {
+    badgeNew: "Nuevo",
+    badgeCollection: "Colección Primavera–Verano 2026",
+    headlineLead: "Bordado mexicano en una silueta que te",
+    headlineAccent: "queda perfecta.",
+    body: "Kurtis de algodón suave con bordados florales hechos a mano. Cómodos para la oficina, elegantes para la fiesta y listos para cualquier día del año.",
+    ctaPrimary: "Comprar la colección",
+    ctaSecondary: "Ver la galería",
+    assurances: ["Pago en OXXO", "Envío gratis desde $1,000", "Cambios en 30 días"],
+    trustStrong: "+12,000 clientas",
+    trustRest: " ya lucen Dubai Outfits",
+    addToBag: "Agregar a la bolsa",
+    ratingBadge: "+2,300 reseñas",
+    seal: "HECHO A MANO · BORDADO MEXICANO ·",
+    photoAlt: "Modelo luciendo un kurti blanco con bordado floral tradicional",
+  },
+
+  social: {
+    stats: [
+      { to: 12000, decimals: 0, suffix: "+", label: "kurtis vendidos en todo México" },
+      { to: 4.9, decimals: 1, suffix: " / 5", label: "calificación promedio de clientas" },
+      { to: 48, decimals: 0, suffix: " h", label: "para despachar tu pedido" },
+      { to: 30, decimals: 0, suffix: " días", label: "para cambios sin costo" },
+    ],
+    marquee: [
+      "Bordado a mano",
+      "Algodón premium",
+      "Envío a todo México",
+      "Envío en 48 h",
+      "Cambios en 30 días",
+      "Piezas numeradas",
+    ],
+    regionLabel: "Cifras de confianza",
+  },
+
+  features: {
+    eyebrow: "Por qué nos eligen",
+    titleLead: "Diseñado para la mujer que ",
+    titleAccent: "hace todo.",
+    description:
+      "Cada pieza combina el bordado hecho a mano con cortes pensados para tu día real: trabajo, familia, amigas y celebraciones.",
+    heroHours: "Hasta 14 horas de bordado por pieza",
+    heroTitleLead: "Bordado a mano, ",
+    heroTitleAccent: "pieza por pieza",
+    heroBody:
+      "Cada motivo floral se borda a mano con hilo de algodón mercerizado. Por eso ningún kurti es idéntico al otro.",
+    heroAlt: "Detalle del bordado blanco hecho a mano en el canesú del kurti rojo",
+    items: [
+      {
+        title: "Algodón premium, todo el día",
+        text: "Tela 100% algodón, suave y transpirable. Fresca en verano y con caída fluida para moverte con libertad.",
+      },
+      {
+        title: "Un corte que te favorece",
+        text: "Siluetas rectas y amplias que estilizan sin apretar. Tallas M a XL con guía de medidas clara.",
+      },
+      {
+        title: "Del trabajo a la fiesta",
+        text: "Combínalo con jeans, pantalón de lino o falda midi. Un kurti, mil looks.",
+      },
+      {
+        title: "Color que dura",
+        text: "Hilos resistentes que conservan su brillo. Lávalo en ciclo delicado sin perder forma.",
+      },
+      {
+        title: "Envío a todo México",
+        text: "Despachamos en 48 h. Envío gratis desde $1,000 en la CDMX y entrega en 2 a 5 días hábiles.",
+        cta: "Ver la colección",
+        ctaHref: "#coleccion",
+      },
+    ],
+  },
+
+  products: {
+    eyebrow: "Colección 2026",
+    titleLead: "Piezas que todas ",
+    titleAccent: "quieren llevar.",
+    description: "Bordados florales hechos a mano, siluetas cómodas y colores pensados para cada ocasión.",
+    filters: {
+      Todas: "Todas",
+      perfume: "Perfumes",
+      tracksuit: "Deportivos unisex",
+      kurti: "Kurti con pantalón",
+      undergarments: "Ropa interior",
+      stoles: "Estolas y chales",
+    },
+    currency: "pesos",
+    quickView: "Vista rápida",
+    quickViewAria: (name: string) => `Vista rápida de ${name}`,
+    adding: "Agregando…",
+    added: "¡Agregado!",
+    emptyTitle: "¿No encuentras tu talla o color?",
+    emptyBody: "Escríbenos por WhatsApp y te avisamos cuando regrese a stock.",
+    emptyCta: "Escribir por WhatsApp",
+    regionLabel: "Colección de productos",
+  },
+
+  viewer: {
+    dragSpin: "Arrastra para girar 360°",
+    dragExplore: "Arrastra para explorar",
+    pause: "Pausar giro",
+    resume: "Girar solo",
+    reset: "Reiniciar",
+    frameOf: (index: number, total: number) => `${index} / ${total}`,
+    size: "Talla",
+    addToBag: "Agregar a la bolsa",
+    adding: "Agregando…",
+    added: "¡Agregado!",
+    shipping: "Envío gratis en la CDMX desde $1,000. Cambios en 30 días.",
+    addedToast: (name: string, size?: string) =>
+      size ? `${name} (talla ${size}) se agregó a tu bolsa` : `${name} se agregó a tu bolsa`,
+  },
+
+  benefits: {
+    eyebrow: "Por qué Dubai Outfits",
+    titleLead: "Hecho con las manos. ",
+    titleAccent: "Pensado para ti.",
+    description:
+      "Cada pieza pasa por manos artesanas y por un control de calidad antes de llegar a tu puerta. Nada de intermediarios, solo bordado auténtico a un precio justo.",
+    photoAlt: "Detalle de bordado floral en tonos rosa y blanco",
+    hoursValue: "14 h",
+    hoursLabel: "de bordado a mano, en promedio, en cada kurti de nuestra colección.",
+    items: [
+      {
+        title: "Artesanía que se nota",
+        text: "Bordado con hilo de algodón mercerizado. Revisamos cada acabado a mano antes de empacar tu pedido.",
+      },
+      {
+        title: "Precio justo, sin intermediarios",
+        text: "Vendemos directo desde nuestro taller: calidad de boutique a un precio que sí puedes pagar.",
+      },
+      {
+        title: "Compra con total confianza",
+        text: "Pago seguro, cambios en 30 días y garantía contra defectos de fabricación.",
+      },
+      {
+        title: "Paga a tu manera",
+        text: "Tarjeta de crédito o débito, OXXO, transferencia SPEI o Mercado Pago.",
+      },
+    ],
+    table: {
+      caption: "Comparativa entre Dubai Outfits y la ropa de producción masiva",
+      colWhat: "Lo que importa",
+      colUs: "Dubai Outfits",
+      colThem: "Ropa masiva",
+      yes: "Sí",
+      rows: [
+        { label: "Bordado hecho a mano", them: "Bordado en máquina" },
+        { label: "Algodón 100% natural", them: "Mezclas sintéticas" },
+        { label: "Piezas numeradas y limitadas", them: "Producción en serie" },
+        { label: "Cambios sin complicaciones", them: "Políticas restrictivas" },
+      ],
+    },
+    cta: "Descubrir la colección",
+  },
+
+  testimonials: {
+    eyebrow: "Reseñas",
+    titleLead: "Clientas que ya ",
+    titleAccent: "lo lucen.",
+    description: "Historias reales de mujeres que encontraron su kurti favorito en Dubai Outfits.",
+    summaryScore: "Basado en más de 2,300 reseñas de compra verificada",
+    verified: "Reseñas de clientas con compra real.",
+    controlsLabel: "Elegir reseña",
+    ratingImg: (rating: number) => `Calificación ${rating} de 5`,
+    bought: (product: string) => `Compró: ${product}`,
+  },
+
+  faq: {
+    eyebrow: "Preguntas frecuentes",
+    titleLead: "Resolvemos tus ",
+    titleAccent: "dudas.",
+    description: "Todo lo que necesitas saber antes de tu primera compra.",
+    stillTitle: "¿Aún tienes preguntas?",
+    stillBody: "Nuestro equipo responde por WhatsApp de lunes a sábado, de 10:00 a 19:00 h.",
+    stillCta: "Escribir por WhatsApp",
+    items: [
+      {
+        q: "¿Cuánto tarda mi pedido?",
+        a: "Despachamos en 48 horas hábiles. La entrega toma de 2 a 5 días hábiles a cualquier parte de México. Recibirás tu número de guía por correo y WhatsApp.",
+      },
+      {
+        q: "¿Cómo elijo mi talla?",
+        a: "Cada producto incluye una guía de medidas de busto, cintura y cadera. Si estás entre dos tallas, elige la mayor para un corte más holgado y cómodo.",
+      },
+      {
+        q: "¿Puedo cambiar o devolver mi compra?",
+        a: "Sí. Tienes 30 días desde la entrega para cambios o devoluciones, siempre que la prenda esté sin uso y con sus etiquetas originales.",
+      },
+      {
+        q: "¿Qué formas de pago aceptan?",
+        a: "Tarjetas de crédito y débito, OXXO, transferencia SPEI y Mercado Pago. El envío es gratis en compras desde $1,000 en la Ciudad de México.",
+      },
+      {
+        q: "¿Cómo cuido mi kurti bordado?",
+        a: "Lávalo a mano o en ciclo delicado con agua fría y del revés. No uses cloro, sécalo a la sombra y plánchalo por el revés con vapor suave.",
+      },
+      {
+        q: "¿El bordado es realmente hecho a mano?",
+        a: "Sí. Cada motivo se borda a mano en nuestro taller. Por eso pequeñas variaciones son normales: son las huellas que hacen única cada pieza.",
+      },
+    ],
+  },
+
+  lookbook: {
+    eyebrow: "Así se luce",
+    titleLead: "Hecho a mano. ",
+    titleAccent: "Visto en la calle.",
+    description:
+      "Modelos con nuestras piezas en la ciudad: bordado que se mueve contigo, de la mañana a la noche.",
+    cta: "Ver la colección",
+    pause: "Pausar",
+    resume: "Reproducir",
+    prev: "Foto anterior",
+    next: "Foto siguiente",
+    goTo: (index: number) => `Ir a la foto ${index}`,
+    counter: (index: number, total: number) => `${index} de ${total}`,
+    regionLabel: "Galería de modelos con nuestras piezas",
+    slides: [
+      {
+        title: "Centro histórico",
+        text: "Paseando con el kurti Flores de Fuego.",
+        alt: "Modelo caminando por una calle colonial con un kurti blanco bordado de colores",
+      },
+      {
+        title: "Azotea al atardecer",
+        text: "El algodón se mueve contigo.",
+        alt: "Modelo girando en una azotea con un kurti blanco bordado con flores vivas",
+      },
+      {
+        title: "Sesión de estudio",
+        text: "Denim bordado, corte limpio.",
+        alt: "Modelo de pie en estudio con un kurti de denim índigo bordado en tonos vivos",
+      },
+      {
+        title: "Callejón de colores",
+        text: "Rosas bordadas a mano.",
+        alt: "Modelo cruzando una calle empedrada con un kurti blanco bordado con rosas de colores",
+      },
+      {
+        title: "Hora dorada",
+        text: "Crochet y flores al sol.",
+        alt: "Retrato a contraluz de una modelo con blusa blanca y chaleco de crochet bordado",
+      },
+    ],
+  },
+
+  footer: {
+    tagline: "Kurtis bordados a mano, diseñados en México para mujeres que aman los detalles y la comodidad.",
+    shopHeading: "Tienda",
+    helpHeading: "Ayuda",
+    contactHeading: "Contacto",
+    shopLinks: [
+      "Kurtis diarios",
+      "Colección de fiesta",
+      "Línea de oficina",
+      "Galería de looks",
+      "Nuevos lanzamientos",
+    ],
+    helpLinks: [
+      "Guía de tallas",
+      "Envíos a todo México",
+      "Cambios y devoluciones",
+      "Cuidado del bordado",
+      "Preguntas frecuentes",
+    ],
+    hours: "Lunes a sábado, 10:00 – 19:00 h",
+    location: "Ciudad de México. Enviamos a todo el país.",
+    whatsapp: "WhatsApp: +52 55 1234 5678",
+    copyright: "© 2026 Dubai Outfits. Hecho con orgullo en México.",
+    backToTop: "Volver arriba",
+    paymentsLabel: "Métodos de pago",
+    navShop: "Tienda",
+    navHelp: "Ayuda",
+    navContact: "Contacto",
+  },
+
+  bag: {
+    title: "Tu bolsa",
+    close: "Cerrar bolsa",
+    empty: "Tu bolsa está vacía.",
+    emptyHint: "Elige una pieza y tu talla; aquí aparece lista para pedir por WhatsApp.",
+    emptyCta: "Ver la colección",
+    size: "Talla",
+    remove: "Quitar",
+    decrease: (name: string) => `Quitar una pieza de ${name}`,
+    increase: (name: string) => `Agregar una pieza de ${name}`,
+    total: "Total",
+    priceTbd: "Precio por confirmar",
+    totalTbd: "más piezas con precio por confirmar",
+    note: "Te confirmamos disponibilidad, envío y forma de pago por WhatsApp. Envío gratis en la CDMX desde $1,000.",
+    order: "Pedir por WhatsApp",
+    clear: "Vaciar bolsa",
+    view: "Ver bolsa",
+    buyNow: "Comprar ahora por WhatsApp",
+    msgGreeting: "Hola, quiero hacer este pedido en Dubai Outfits:",
+    msgSize: "talla",
+    msgClosing: "¿Me confirman disponibilidad y envío? Gracias.",
+  },
+
+  whatsappFab: {
+    label: "Escríbenos por WhatsApp",
+    message: "Hola, quiero información sobre sus kurtis bordados",
+  },
+};
+
+export type Copy = typeof es;
+
+export const en: Copy = {
+  locale: "en-US",
+  meta: {
+    title: "Dubai Outfits · Hand-embroidered kurtis and blouses across Mexico",
+    description:
+      "Hand-embroidered kurtis and blouses with floral designs. Free shipping over $1,000 in Mexico City and 30-day returns.",
+  },
+
+  a11y: {
+    skipToContent: "Skip to content",
+    logoHome: "Dubai Outfits, go to the homepage",
+    closeNotification: "Close notification",
+    closeViewer: "Close viewer",
+    cartLabel: (count: number) => `Shopping bag: ${count} ${count === 1 ? "item" : "items"}`,
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    mobileMenu: "Mobile menu",
+    mainNav: "Main",
+    filterBy: "Filter by occasion",
+    colorGroup: "Color",
+    sizeGroup: "Size",
+    favorites: "Save to favorites",
+    unfavorites: "Remove from favorites",
+    dialog: "Product review",
+    carousel: "Customer reviews",
+    slide: (index: number, total: number) => `${index} of ${total}`,
+    prevReview: "Previous review",
+    nextReview: "Next review",
+    pauseReviews: "Pause automatic reviews",
+    resumeReviews: "Resume automatic reviews",
+    pickReview: (index: number) => `View review ${index}`,
+    ratingDistribution: "Rating distribution",
+    reviewCarouselRegion: "carousel",
+    slideRole: "slide",
+  },
+
+  announcement: {
+    text: "Free shipping in Mexico City on orders over $1,000",
+  },
+
+  nav: {
+    links: [
+      { label: "Collection", href: "#coleccion" },
+      { label: "The craft", href: "#oficio" },
+      { label: "Lookbook", href: "#lookbook" },
+      { label: "Reviews", href: "#resenas" },
+      { label: "FAQ", href: "#faq" },
+    ],
+    shopNow: "Shop now",
+    switchTo: "Cambiar a español",
+    switchLabel: "Switch language to Spanish",
+    langShort: "ES",
+  },
+
+  hero: {
+    badgeNew: "New",
+    badgeCollection: "Spring–Summer 2026 Collection",
+    headlineLead: "Mexican embroidery in a silhouette that",
+    headlineAccent: " fits you perfectly.",
+    body: "Soft cotton kurtis with hand-embroidered florals. Comfortable for the office, elegant for a night out, and ready for any day of the year.",
+    ctaPrimary: "Shop the collection",
+    ctaSecondary: "View the lookbook",
+    assurances: ["Pay with OXXO", "Free shipping over $1,000", "30-day returns"],
+    trustStrong: "+12,000 customers",
+    trustRest: " already wear Dubai Outfits",
+    addToBag: "Add to bag",
+    ratingBadge: "+2,300 reviews",
+    seal: "HANDMADE · MEXICAN EMBROIDERY ·",
+    photoAlt: "Model wearing a white kurti with traditional floral embroidery",
+  },
+
+  social: {
+    stats: [
+      { to: 12000, decimals: 0, suffix: "+", label: "kurtis sold across Mexico" },
+      { to: 4.9, decimals: 1, suffix: " / 5", label: "average rating from customers" },
+      { to: 48, decimals: 0, suffix: " h", label: "to dispatch your order" },
+      { to: 30, decimals: 0, suffix: " days", label: "for free returns" },
+    ],
+    marquee: [
+      "Hand embroidered",
+      "Premium cotton",
+      "Shipping across Mexico",
+      "Ships in 48 h",
+      "30-day returns",
+      "Numbered pieces",
+    ],
+    regionLabel: "Trust figures",
+  },
+
+  features: {
+    eyebrow: "Why they choose us",
+    titleLead: "Designed for the woman who ",
+    titleAccent: "does it all.",
+    description:
+      "Every piece pairs hand embroidery with cuts designed for your real day: work, family, friends, and celebrations.",
+    heroHours: "Up to 14 hours of embroidery per piece",
+    heroTitleLead: "Hand embroidered, ",
+    heroTitleAccent: "piece by piece",
+    heroBody:
+      "Each floral motif is embroidered by hand with mercerized cotton thread. That is why no two kurtis are alike.",
+    heroAlt: "Close-up of the white hand embroidery on the red kurti's yoke",
+    items: [
+      {
+        title: "Premium cotton, all day",
+        text: "100% cotton fabric, soft and breathable. Cool in summer with a fluid drape that moves with you.",
+      },
+      {
+        title: "A cut that flatters you",
+        text: "Straight, relaxed silhouettes that streamline without squeezing. Sizes M to XL with a clear size guide.",
+      },
+      {
+        title: "From work to party",
+        text: "Style it with jeans, linen trousers, or a midi skirt. One kurti, a thousand looks.",
+      },
+      {
+        title: "Color that lasts",
+        text: "Durable threads that keep their shine. Wash on a delicate cycle without losing shape.",
+      },
+      {
+        title: "Shipping across Mexico",
+        text: "We dispatch in 48 h. Free shipping over $1,000 in Mexico City, with delivery in 2 to 5 business days.",
+        cta: "See the collection",
+        ctaHref: "#coleccion",
+      },
+    ],
+  },
+
+  products: {
+    eyebrow: "Collection 2026",
+    titleLead: "Pieces everyone ",
+    titleAccent: "wants to wear.",
+    description: "Hand-embroidered florals, comfortable silhouettes, and colors chosen for every occasion.",
+    filters: {
+      Todas: "All",
+      perfume: "Perfumes",
+      tracksuit: "Unisex tracksuits",
+      kurti: "Kurti & trouser",
+      undergarments: "Undergarments",
+      stoles: "Stoles & shawls",
+    },
+    currency: "pesos",
+    quickView: "Quick view",
+    quickViewAria: (name: string) => `Quick view of ${name}`,
+    adding: "Adding…",
+    added: "Added!",
+    emptyTitle: "Can't find your size or color?",
+    emptyBody: "Message us on WhatsApp and we'll let you know when it's back in stock.",
+    emptyCta: "Chat on WhatsApp",
+    regionLabel: "Product collection",
+  },
+
+  viewer: {
+    dragSpin: "Drag to spin 360°",
+    dragExplore: "Drag to explore",
+    pause: "Pause spin",
+    resume: "Auto-spin",
+    reset: "Reset",
+    frameOf: (index: number, total: number) => `${index} / ${total}`,
+    size: "Size",
+    addToBag: "Add to bag",
+    adding: "Adding…",
+    added: "Added!",
+    shipping: "Free shipping in Mexico City over $1,000. 30-day returns.",
+    addedToast: (name: string, size?: string) =>
+      size ? `${name} (size ${size}) added to your bag` : `${name} added to your bag`,
+  },
+
+  benefits: {
+    eyebrow: "Why Dubai Outfits",
+    titleLead: "Made by hand. ",
+    titleAccent: "Made for you.",
+    description:
+      "Every piece passes through artisan hands and a quality check before it reaches your door. No middlemen, just authentic embroidery at a fair price.",
+    photoAlt: "Close-up of floral embroidery in pink and white tones",
+    hoursValue: "14 h",
+    hoursLabel: "of hand embroidery, on average, in every kurti in our collection.",
+    items: [
+      {
+        title: "Craftsmanship you can see",
+        text: "Embroidered with mercerized cotton thread. We check every finish by hand before packing your order.",
+      },
+      {
+        title: "Fair price, no middlemen",
+        text: "We sell straight from our workshop: boutique quality at a price you can actually afford.",
+      },
+      {
+        title: "Shop with total confidence",
+        text: "Secure payment, 30-day returns, and a warranty against manufacturing defects.",
+      },
+      {
+        title: "Pay your way",
+        text: "Credit or debit card, OXXO, SPEI transfer, or Mercado Pago.",
+      },
+    ],
+    table: {
+      caption: "Comparison between Dubai Outfits and mass-market clothing",
+      colWhat: "What matters",
+      colUs: "Dubai Outfits",
+      colThem: "Mass market",
+      yes: "Yes",
+      rows: [
+        { label: "Hand embroidery", them: "Machine embroidery" },
+        { label: "100% natural cotton", them: "Synthetic blends" },
+        { label: "Numbered, limited pieces", them: "Mass production" },
+        { label: "No-fuss returns", them: "Restrictive policies" },
+      ],
+    },
+    cta: "Explore the collection",
+  },
+
+  testimonials: {
+    eyebrow: "Reviews",
+    titleLead: "Customers who already ",
+    titleAccent: "wear it.",
+    description: "Real stories from women who found their favorite kurti at Dubai Outfits.",
+    summaryScore: "Based on more than 2,300 verified purchase reviews",
+    verified: "Reviews from customers with a real purchase.",
+    controlsLabel: "Choose a review",
+    ratingImg: (rating: number) => `Rated ${rating} out of 5`,
+    bought: (product: string) => `Bought: ${product}`,
+  },
+
+  faq: {
+    eyebrow: "Frequently asked questions",
+    titleLead: "We answer your ",
+    titleAccent: "questions.",
+    description: "Everything you need to know before your first purchase.",
+    stillTitle: "Still have questions?",
+    stillBody: "Our team replies on WhatsApp Monday to Saturday, 10:00 – 19:00.",
+    stillCta: "Chat on WhatsApp",
+    items: [
+      {
+        q: "How long does my order take?",
+        a: "We dispatch within 48 business hours. Delivery takes 2 to 5 business days anywhere in Mexico. You'll get your tracking number by email and WhatsApp.",
+      },
+      {
+        q: "How do I choose my size?",
+        a: "Every product includes a bust, waist, and hip measurement guide. If you're between sizes, size up for a looser, more comfortable fit.",
+      },
+      {
+        q: "Can I exchange or return my purchase?",
+        a: "Yes. You have 30 days from delivery to exchange or return, as long as the garment is unworn and has its original tags.",
+      },
+      {
+        q: "What payment methods do you accept?",
+        a: "Credit and debit cards, OXXO, SPEI transfer, and Mercado Pago. Shipping is free on orders over $1,000 in Mexico City.",
+      },
+      {
+        q: "How do I care for my embroidered kurti?",
+        a: "Wash by hand or on a delicate cycle in cold water, inside out. No bleach, dry in the shade, and iron on the reverse with light steam.",
+      },
+      {
+        q: "Is the embroidery really made by hand?",
+        a: "Yes. Every motif is embroidered by hand in our workshop. Small variations are normal: they're what make each piece unique.",
+      },
+    ],
+  },
+
+  lookbook: {
+    eyebrow: "How it looks",
+    titleLead: "Made by hand. ",
+    titleAccent: "Seen on the street.",
+    description: "Models wearing our pieces around the city: embroidery that moves with you, from morning to night.",
+    cta: "Shop the collection",
+    pause: "Pause",
+    resume: "Play",
+    prev: "Previous photo",
+    next: "Next photo",
+    goTo: (index: number) => `Go to photo ${index}`,
+    counter: (index: number, total: number) => `${index} of ${total}`,
+    regionLabel: "Gallery of models wearing our pieces",
+    slides: [
+      {
+        title: "Historic downtown",
+        text: "Walking in the Fire Flowers kurti.",
+        alt: "Model walking down a colonial street in a colorful embroidered white kurti",
+      },
+      {
+        title: "Rooftop at sunset",
+        text: "Cotton that moves with you.",
+        alt: "Model spinning on a rooftop in a white kurti embroidered with vivid flowers",
+      },
+      {
+        title: "Studio session",
+        text: "Embroidered denim, clean cut.",
+        alt: "Model standing in a studio wearing an indigo denim kurti with vivid embroidery",
+      },
+      {
+        title: "Colorful alley",
+        text: "Roses embroidered by hand.",
+        alt: "Model crossing a cobblestone street in a white kurti embroidered with colorful roses",
+      },
+      {
+        title: "Golden hour",
+        text: "Crochet and flowers in the sun.",
+        alt: "Backlit portrait of a model in a white blouse and embroidered crochet vest",
+      },
+    ],
+  },
+
+  footer: {
+    tagline: "Hand-embroidered kurtis, designed in Mexico for women who love detail and comfort.",
+    shopHeading: "Shop",
+    helpHeading: "Help",
+    contactHeading: "Contact",
+    shopLinks: [
+      "Everyday kurtis",
+      "Party collection",
+      "Office line",
+      "Lookbook gallery",
+      "New drops",
+    ],
+    helpLinks: [
+      "Size guide",
+      "Shipping across Mexico",
+      "Exchanges and returns",
+      "Embroidery care",
+      "Frequently asked questions",
+    ],
+    hours: "Monday to Saturday, 10:00 – 19:00",
+    location: "Mexico City. We ship nationwide.",
+    whatsapp: "WhatsApp: +52 55 1234 5678",
+    copyright: "© 2026 Dubai Outfits. Proudly made in Mexico.",
+    backToTop: "Back to top",
+    paymentsLabel: "Payment methods",
+    navShop: "Shop",
+    navHelp: "Help",
+    navContact: "Contact",
+  },
+
+  bag: {
+    title: "Your bag",
+    close: "Close bag",
+    empty: "Your bag is empty.",
+    emptyHint: "Pick a piece and your size; it shows up here, ready to order on WhatsApp.",
+    emptyCta: "See the collection",
+    size: "Size",
+    remove: "Remove",
+    decrease: (name: string) => `Remove one ${name}`,
+    increase: (name: string) => `Add one more ${name}`,
+    total: "Total",
+    priceTbd: "Price to be confirmed",
+    totalTbd: "plus pieces with price to be confirmed",
+    note: "We'll confirm availability, shipping and payment on WhatsApp. Free shipping in Mexico City over $1,000.",
+    order: "Order on WhatsApp",
+    clear: "Empty bag",
+    view: "View bag",
+    buyNow: "Buy now on WhatsApp",
+    msgGreeting: "Hi, I'd like to place this order with Dubai Outfits:",
+    msgSize: "size",
+    msgClosing: "Could you confirm availability and shipping? Thank you.",
+  },
+
+  whatsappFab: {
+    label: "Message us on WhatsApp",
+    message: "Hello, I'd like information about your embroidered kurtis",
+  },
+};
+
+export const copy: Record<"es" | "en", Copy> = { es, en };

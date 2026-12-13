@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+/*
+ * Colour roles (every component uses these names, never raw colours):
+ *   hero / hero-deep    the top of the page and the photo backdrop
+ *   on-hero             text on the hero
+ *   stitch              thread drawn on the hero (stitches, embroidered flower)
+ *   brand / brand-deep  buttons, active states, prices, links
+ *   ink                 text, dark sections, solid buttons
+ *   accent              thread elsewhere: stitched lines, stars, cross-stitches
+ *   flag                one of the papel picado colours
+ *   paper / tint / line backgrounds and hairlines
+ * Palettes below only swap these values (html[data-palette="…"]).
+ */
+@theme {
+  --font-sans: "Karla", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Marcellus", "Iowan Old Style", Georgia, serif;
+
+  /* Rosa palo (chosen): blush and dusty rose with deep wine text and champagne-gold thread */
+  --color-paper: #fffaf8;
+  --color-tint: #fbeff0;
+  --color-line: #f0dfe1;
+  --color-hero: #f6dfe3;
+  --color-hero-deep: #edc9d0;
+  --color-on-hero: #3e1526;
+  --color-brand: #b04f69;
+  --color-brand-deep: #8f3a52;
+  --color-ink: #3e1526;
+  --color-muted: #7a5c66;
+  --color-accent: #b08550;
+  --color-stitch: #b08550;
+  --color-flag: #b04f69;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Talavera: cobalt pottery glaze on white, with the red of embroidered roses */
+html[data-palette="talavera"] {
+  --color-paper: #fcfcfa;
+  --color-tint: #eef1f7;
+  --color-line: #dde2ec;
+  --color-hero: #23408e;
+  --color-hero-deep: #1a3274;
+  --color-on-hero: #ffffff;
+  --color-brand: #23408e;
+  --color-brand-deep: #1a3274;
+  --color-ink: #141e3c;
+  --color-muted: #555d78;
+  --color-accent: #c21f3a;
+  --color-stitch: #ffffff;
+  --color-flag: #ffc2dc;
+}
+
+/* Jacaranda: the violet trees that bloom across CDMX every spring, with leaf-green thread */
+html[data-palette="jacaranda"] {
+  --color-paper: #fdfcff;
+  --color-tint: #f1ecfa;
+  --color-line: #e2daf2;
+  --color-hero: #6f45b8;
+  --color-hero-deep: #573596;
+  --color-on-hero: #ffffff;
+  --color-brand: #6f45b8;
+  --color-brand-deep: #573596;
+  --color-ink: #1f1638;
+  --color-muted: #625a78;
+  --color-accent: #2f8a5a;
+  --color-stitch: #ffffff;
+  --color-flag: #ffc2dc;
+}
+
+/* Agave: deep agave green from the fields of Jalisco, with hacienda coral */
+html[data-palette="agave"] {
+  --color-paper: #fcfbf7;
+  --color-tint: #eaf3ef;
+  --color-line: #d7e6df;
+  --color-hero: #1d4f44;
+  --color-hero-deep: #163d35;
+  --color-on-hero: #ffffff;
+  --color-brand: #1d4f44;
+  --color-brand-deep: #163d35;
+  --color-ink: #14251f;
+  --color-muted: #55665f;
+  --color-accent: #d9584a;
+  --color-stitch: #f6c9bf;
+  --color-flag: #ffc2dc;
+}
+
+/* Cempasúchil: Día de Muertos marigolds on deep aubergine */
+html[data-palette="cempasuchil"] {
+  --color-paper: #fffcf7;
+  --color-tint: #fff1e2;
+  --color-line: #f1dfcc;
+  --color-hero: #3a1e4d;
+  --color-hero-deep: #2c163b;
+  --color-on-hero: #ffffff;
+  --color-brand: #3a1e4d;
+  --color-brand-deep: #2c163b;
+  --color-ink: #24132f;
+  --color-muted: #66586e;
+  --color-accent: #e8730c;
+  --color-stitch: #ffa53a;
+  --color-flag: #ffc2dc;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    transition: background-color 0.4s;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* A running stitch: short dashes of thread. */
+  .stitch-line {
+    background-image: linear-gradient(to right, currentColor 58%, transparent 0);
+    background-size: 9px 2px;
+    background-repeat: repeat-x;
+  }
+}
+
+/* The big embroidered flower in the hero turns very slowly. One composited layer. */
+@keyframes slow-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slow-turn {
+  animation: slow-turn 90s linear infinite;
+}
+
+/* Papel picado flags sway from the string they hang on. */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.sway {
+  transform-origin: 50% 0;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+/* A soft ring that keeps spreading out of the WhatsApp button. */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .slow-turn,
+  .sway,
+  .pulse-ring {
+    animation: none;
+  }
+}
