@@ -4,6 +4,11 @@ import { MessageCircle } from "lucide-react";
 import { useCatalog } from "../context/CatalogContext";
 import { categories, whatsappFor, type Category, type Product } from "../data/content";
 import { productPhoto } from "../data/images";
+import coverAll from "../assets/categories/todas.webp";
+import coverKurti from "../assets/products/10-kurti-carmesi-dorado.webp";
+import coverDresses from "../assets/products/14-vestido-cobalto-rosa.webp";
+import coverUndergarments from "../assets/products/17-brasier-algodon.webp";
+import coverNightwear from "../assets/products/18-pijama-chal-invierno.webp";
 import { useI18n } from "../i18n/context";
 import { ease, inViewOnce, prefersReducedMotion } from "../lib/motion";
 import { formatPrice } from "../lib/order";
@@ -20,6 +25,12 @@ export default function Products() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const closeViewer = useCallback(() => setActiveProduct(null), []);
 
+  const counts = useMemo(() => {
+    const byCategory: Partial<Record<Category, number>> = {};
+    for (const product of products) byCategory[product.category] = (byCategory[product.category] ?? 0) + 1;
+    return byCategory;
+  }, [products]);
+
   const visible = useMemo(
     () => (filter === "Todas" ? products : products.filter((product) => product.category === filter)),
     [filter, products]
@@ -28,40 +39,23 @@ export default function Products() {
   return (
     <section id="coleccion" aria-labelledby="coleccion-title" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionTitle id="coleccion-title" title={t.products.eyebrow} description={t.products.description} />
+        <SectionTitle id="coleccion-title" title={t.products.eyebrow} description={t.products.description} />
 
-          <Reveal delay={0.3} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-            <div role="group" aria-label={t.a11y.filterBy} className="inline-flex gap-1 rounded-full bg-tint p-1.5">
-              {categories.map((category) => {
-                const active = category === filter;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(category)}
-                    className={cn(
-                      "relative isolate shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium transition-colors duration-300",
-                      active ? "text-white" : "text-muted hover:text-ink"
-                    )}
-                  >
-                    {active && (
-                      // The pink pill slides from tab to tab.
-                      <motion.span
-                        layoutId="filter-pill"
-                        aria-hidden="true"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 -z-10 rounded-full bg-brand shadow-md shadow-brand/30"
-                      />
-                    )}
-                    {t.products.filters[category]}
-                  </button>
-                );
-              })}
-            </div>
-          </Reveal>
-        </div>
+        <Reveal delay={0.2} className="-mx-4 mt-10 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <div role="group" aria-label={t.a11y.filterBy} className="flex snap-x snap-mandatory gap-3 sm:grid sm:grid-cols-5 sm:gap-5">
+            {categories.map((category) => (
+              <CategoryTile
+                key={category}
+                label={t.products.filters[category]}
+                count={category === "Todas" ? products.length : counts[category] ?? 0}
+                cover={categoryCovers[category]}
+                active={category === filter}
+                showCount={ready}
+                onSelect={() => setFilter(category)}
+              />
+            ))}
+          </div>
+        </Reveal>
 
         <ul
           aria-label={t.products.regionLabel}
@@ -114,6 +108,77 @@ export default function Products() {
 }
 
 const SKELETON_CARDS = 8;
+
+/** One picture per category tile. Bundled, so the tiles look right before the catalogue loads. */
+const categoryCovers: Record<Category, string> = {
+  Todas: coverAll,
+  kurti: coverKurti,
+  dresses: coverDresses,
+  undergarments: coverUndergarments,
+  nightwear: coverNightwear,
+};
+
+type CategoryTileProps = {
+  label: string;
+  count: number;
+  cover: string;
+  active: boolean;
+  showCount: boolean;
+  onSelect: () => void;
+};
+
+/** A category filter shown as a photo card; the pink frame slides to the chosen one. */
+function CategoryTile({ label, count, cover, active, showCount, onSelect }: CategoryTileProps) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onSelect}
+      className="group relative w-[7.25rem] shrink-0 snap-start text-left focus-visible:outline-none sm:w-auto"
+    >
+      <span
+        className={cn(
+          "relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-tint shadow-sm shadow-ink/5 transition-shadow duration-500 sm:aspect-square",
+          active ? "shadow-lg shadow-brand/25" : "group-hover:shadow-lg group-hover:shadow-brand/15"
+        )}
+      >
+        <img
+          src={cover}
+          alt=""
+          width={600}
+          height={600}
+          loading="lazy"
+          decoding="async"
+          className={cn(
+            "h-full w-full object-cover transition-transform duration-700 ease-out-soft",
+            active ? "scale-[1.06]" : "group-hover:scale-[1.06]"
+          )}
+        />
+        {/* Darkens the bottom so the white label stays readable on any photo. */}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent" />
+        <span className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+          <span className="block font-display text-[15px] leading-tight text-white sm:text-lg">{label}</span>
+          {showCount && (
+            <span className="mt-0.5 block text-xs font-medium text-white/80 sm:text-[13px]">{t.products.pieces(count)}</span>
+          )}
+        </span>
+        {active && (
+          <motion.span
+            layoutId="category-frame"
+            aria-hidden="true"
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+            className="absolute inset-0 rounded-[1.5rem] ring-[3px] ring-inset ring-brand"
+          />
+        )}
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1 rounded-[1.75rem] outline-accent group-focus-visible:outline-2"
+      />
+    </button>
+  );
+}
 
 /** A quiet stand-in with the same footprint as ProductCard (photo, name and price, category, link). */
 function SkeletonCard() {

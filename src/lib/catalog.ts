@@ -8,29 +8,31 @@
 export type Localized = { es: string; en: string };
 
 /** Category keys; the visible labels live in i18n/copy.ts (products.filters). */
-export const PRODUCT_CATEGORIES = ["perfume", "tracksuit", "kurti", "undergarments", "stoles"] as const;
+export const PRODUCT_CATEGORIES = ["kurti", "dresses", "undergarments", "nightwear"] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 /**
  * How each category handles sizes:
  * - "required": customers must pick a size (clothing); the panel asks for at least one.
- * - "optional": sizes only if the owner ticks some (stoles are usually one size).
- * - "none": never sized (perfume); no size picker, and orders carry no size.
+ * - "optional": sizes only if the owner ticks some (winter stoles are usually one size).
+ * - "none": never sized; no size picker, and orders carry no size. (No category uses it today.)
  */
 export const CATEGORY_SIZES: Record<ProductCategory, "required" | "optional" | "none"> = {
-  perfume: "none",
-  tracksuit: "required",
   kurti: "required",
+  dresses: "required",
   undergarments: "required",
-  stoles: "optional",
+  nightwear: "optional",
 };
 
-/** Categories from before the 2026-12 change; products saved with them are read as kurtis. */
+/** Older category keys; products saved with them are read into today's categories. */
 const LEGACY_CATEGORIES: Record<string, ProductCategory> = {
   "Hecho a mano": "kurti",
   Diario: "kurti",
   Fiesta: "kurti",
   Oficina: "kurti",
+  stoles: "nightwear",
+  tracksuit: "nightwear",
+  perfume: "nightwear",
 };
 export type Category = "Todas" | ProductCategory;
 

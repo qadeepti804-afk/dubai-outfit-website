@@ -380,7 +380,7 @@ export function ProductForm({
             ))}
           </ChipGroup>
 
-          {/* Sizes (perfume has none; stoles are optional) */}
+          {/* Sizes (optional for night suits & winter, where stoles are one size) */}
           {CATEGORY_SIZES[draft.category] !== "none" && (
           <ChipGroup
             legend={t.form.sizes}

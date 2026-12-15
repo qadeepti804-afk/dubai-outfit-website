@@ -121,8 +121,8 @@ const es = {
   },
 
   toast: {
-    saved: "Guardado. La tienda se actualiza en aproximadamente un minuto.",
-    deleted: "Eliminado. La tienda se actualiza en aproximadamente un minuto.",
+    saved: "Guardado. Ya se ve en la tienda.",
+    deleted: "Eliminado. Ya no aparece en la tienda.",
     conflict:
       "El catálogo se cambió desde otro lugar (otro teléfono o pestaña). Ya cargamos la lista más reciente: revísala y repite tu cambio.",
     invalid: "No se pudo guardar. Revisa los datos del producto e inténtalo de nuevo.",
@@ -142,11 +142,10 @@ const es = {
   },
 
   categories: {
-    perfume: "Perfumes",
-    tracksuit: "Deportivos unisex",
-    kurti: "Kurti con pantalón",
+    kurti: "Kurtis de la India",
+    dresses: "Vestidos florales",
     undergarments: "Ropa interior",
-    stoles: "Estolas y chales",
+    nightwear: "Pijamas e invierno",
   } satisfies Record<ProductCategory, string>,
 };
 
@@ -264,8 +263,8 @@ const en: AdminCopy = {
   },
 
   toast: {
-    saved: "Saved. The shop updates in about a minute.",
-    deleted: "Deleted. The shop updates in about a minute.",
+    saved: "Saved. It is already live in the shop.",
+    deleted: "Deleted. It is no longer in the shop.",
     conflict:
       "The catalogue was changed somewhere else (another phone or tab). We loaded the latest list: check it and repeat your change.",
     invalid: "Could not save. Check the product details and try again.",
@@ -285,11 +284,10 @@ const en: AdminCopy = {
   },
 
   categories: {
-    perfume: "Perfumes",
-    tracksuit: "Unisex tracksuits",
-    kurti: "Kurti & trouser",
+    kurti: "Indian Kurtis",
+    dresses: "Floral Dresses",
     undergarments: "Undergarments",
-    stoles: "Stoles & shawls",
+    nightwear: "Night Suits & Winter",
   },
 };
 
