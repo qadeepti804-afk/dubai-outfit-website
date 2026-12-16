@@ -22,7 +22,7 @@ export type Testimonial = {
 export const brand = {
   name: "Dubai Outfits",
   email: "hola@dubaioutfits.mx",
-  whatsappNumber: "525512345678",
+  whatsappNumber: "525655523049",
 };
 
 /** Enlace de WhatsApp con un mensaje prellenado. */
