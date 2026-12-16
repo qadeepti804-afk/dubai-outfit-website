@@ -60,14 +60,14 @@ export function formatPrice(amount: number, locale: string) {
 }
 
 /**
- * The WhatsApp link with the whole order typed out, in the visitor's language:
+ * The whole order typed out (for the WhatsApp message and the copy button), in the visitor's language:
  *   Hola, quiero hacer este pedido en Dubai Outfits:
  *   • Kurti Rosas de Encaje (talla M, color Maroon) × 2: $720
  *   Promoción: Venta de Posadas (-20%)
  *   Total: $720 MXN
  * Wholesale orders say so in the greeting, so the shop knows which prices the customer saw.
  */
-export function orderLink(lines: BagLine[], t: Copy, L: (value: Localized) => string, pricing: { mode: PriceMode; sale: Sale | null }) {
+export function orderMessage(lines: BagLine[], t: Copy, L: (value: Localized) => string, pricing: { mode: PriceMode; sale: Sale | null }) {
   const wholesale = pricing.mode === "wholesale";
   const tbd = (wholesale ? t.mode.priceTbd : t.bag.priceTbd).toLowerCase();
   const { total, hasUnpriced } = bagTotal(lines);
@@ -87,5 +87,10 @@ export function orderLink(lines: BagLine[], t: Copy, L: (value: Localized) => st
   if (hasUnpriced) totalLine = total > 0 ? `${totalLine} ${t.bag.totalTbd}` : `${t.bag.total}: ${tbd}`;
 
   const greeting = wholesale ? t.bag.msgGreetingWholesale : t.bag.msgGreeting;
-  return whatsappFor([greeting, "", ...rows, "", ...promo, totalLine, "", t.bag.msgClosing].join("\n"));
+  return [greeting, "", ...rows, "", ...promo, totalLine, "", t.bag.msgClosing].join("\n");
+}
+
+/** The same order as a WhatsApp link that opens the chat with the message typed out. */
+export function orderLink(lines: BagLine[], t: Copy, L: (value: Localized) => string, pricing: { mode: PriceMode; sale: Sale | null }) {
+  return whatsappFor(orderMessage(lines, t, L, pricing));
 }
