@@ -1,31 +1,51 @@
 /**
- * The product format shared by the shop, the admin page (admin.html) and the API (api/).
+ * The catalogue format shared by the shop, the admin page (admin.html) and the Worker (worker/).
  *
- * Keep this file free of browser-, Vite- and Node-specific code: the API functions
- * import it too, so it must run anywhere.
+ * Keep this file free of browser-, Vite- and Worker-specific code: the Worker imports it too, so it
+ * must run anywhere.
+ *
+ * A saved catalogue has three parts:
+ *   - categories: the owner's own collections (name, size rule, order). The shop shows them as picture tiles.
+ *   - products:   each one belongs to exactly one category (by id).
+ *   - sale:       an optional flash sale (percent off retail prices, optional end time).
  */
 
 export type Localized = { es: string; en: string };
 
-/** Category keys; the visible labels live in i18n/copy.ts (products.filters). */
-export const PRODUCT_CATEGORIES = ["kurti", "dresses", "undergarments", "nightwear"] as const;
-export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+/* ───────────────────────── Categories ───────────────────────── */
 
 /**
- * How each category handles sizes:
+ * How a category handles sizes:
  * - "required": customers must pick a size (clothing); the panel asks for at least one.
  * - "optional": sizes only if the owner ticks some (winter stoles are usually one size).
- * - "none": never sized; no size picker, and orders carry no size. (No category uses it today.)
+ * - "none":     never sized; no size picker, and orders carry no size.
  */
-export const CATEGORY_SIZES: Record<ProductCategory, "required" | "optional" | "none"> = {
-  kurti: "required",
-  dresses: "required",
-  undergarments: "required",
-  nightwear: "optional",
+export type SizeRule = "required" | "optional" | "none";
+export const SIZE_RULES: readonly SizeRule[] = ["required", "optional", "none"];
+
+export type CategoryDef = {
+  /** Stable id; products refer to it. Lowercase letters, digits and dashes. Never changes after creation. */
+  id: string;
+  name: Localized;
+  sizes: SizeRule;
 };
 
-/** Older category keys; products saved with them are read into today's categories. */
-const LEGACY_CATEGORIES: Record<string, ProductCategory> = {
+/** A category id (CategoryDef.id). Any string: categories are created by the owner. */
+export type ProductCategory = string;
+
+/** The shop filter value: every category, or one category id. */
+export type Category = "Todas" | ProductCategory;
+
+/** The four categories the shop starts with (the built-in list, and catalogues saved before categories existed). */
+export const DEFAULT_CATEGORIES: readonly CategoryDef[] = [
+  { id: "kurti", name: { es: "Kurtis de la India", en: "Indian Kurtis" }, sizes: "required" },
+  { id: "dresses", name: { es: "Vestidos florales", en: "Floral Dresses" }, sizes: "required" },
+  { id: "undergarments", name: { es: "Ropa interior", en: "Undergarments" }, sizes: "required" },
+  { id: "nightwear", name: { es: "Pijamas e invierno", en: "Night Suits & Winter" }, sizes: "optional" },
+];
+
+/** Older category keys; a product saved with one moves to the target category when that category exists. */
+const LEGACY_CATEGORIES: Record<string, string> = {
   "Hecho a mano": "kurti",
   Diario: "kurti",
   Fiesta: "kurti",
@@ -34,7 +54,23 @@ const LEGACY_CATEGORIES: Record<string, ProductCategory> = {
   tracksuit: "nightwear",
   perfume: "nightwear",
 };
-export type Category = "Todas" | ProductCategory;
+
+/** The category with this id, if it exists. */
+export function findCategory(categories: readonly CategoryDef[], id: string): CategoryDef | undefined {
+  return categories.find((category) => category.id === id);
+}
+
+/** The size rule for a category id; an unknown id is treated as clothing ("required"). */
+export function sizeRuleFor(categories: readonly CategoryDef[], id: string): SizeRule {
+  return findCategory(categories, id)?.sizes ?? "required";
+}
+
+/** A fresh, mutable copy of a category list (e.g. DEFAULT_CATEGORIES). */
+export function cloneCategories(list: readonly CategoryDef[]): CategoryDef[] {
+  return list.map((category) => ({ ...category, name: { ...category.name } }));
+}
+
+/* ───────────────────────── Products ───────────────────────── */
 
 /** Sizes the admin can offer; a product lists a subset in this order. */
 export const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "Unitalla"] as const;
@@ -42,58 +78,94 @@ export const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "Unitalla"] as co
 /** What the shop offers for a product saved without sizes (older data); the panel shows the same. */
 export const DEFAULT_SIZES: readonly string[] = ["M", "L", "XL"];
 
-/**
- * The sizes customers can pick for this product. Empty means "no size" (no picker, no size in the order).
- * Clothing saved without sizes (older data) offers DEFAULT_SIZES.
- */
-export function offeredSizes(product: Pick<Product, "sizes" | "category">): string[] {
-  const rule = CATEGORY_SIZES[product.category] ?? "required";
-  if (rule === "none") return [];
-  if (product.sizes && product.sizes.length > 0) return [...product.sizes];
-  return rule === "required" ? [...DEFAULT_SIZES] : [];
-}
-
 export type Product = {
   /** Stable id; the bag and WhatsApp orders refer to it. Lowercase letters, digits and dashes. */
   id: string;
   /** Built-in products only: key of the bundled photo in src/assets/products/ (see data/images.ts). */
   imageKey?: string;
   name: Localized;
+  /** A CategoryDef.id from the same catalogue. */
   category: ProductCategory;
-  /** Price in MXN. Missing means "price to be confirmed". */
+  /** Retail price in MXN. Missing means "price to be confirmed". */
   price?: number;
+  /** Wholesale price per piece in MXN (shown in the shop's wholesale mode). Missing means "ask on WhatsApp". */
+  wholesalePrice?: number;
   sizes?: string[];
+  /** Colour names as the owner types them ("Maroon", "Azul cielo"); the customer picks one. */
+  colors?: string[];
   badge?: Localized;
   /** Only shown when both are present. Products added in the admin page have none. */
   rating?: number;
   reviews?: number;
-  /** Absolute https URL (Vercel Blob or another host) or a site-relative /assets/ path. */
+  /**
+   * Site-relative path (/media/products/…, /assets/…) or an absolute https URL.
+   * Empty string = no photo yet (e.g. pasted in bulk); the shop shows a "photo coming soon" frame.
+   */
   image: string;
   imageAlt: Localized;
   description: Localized;
 };
 
-/** What the API stores and returns. */
-export type Catalog = {
-  version: 1;
+/**
+ * The sizes customers can pick for this product. Empty means "no size" (no picker, no size in the order).
+ * Clothing saved without sizes (older data) offers DEFAULT_SIZES.
+ */
+export function offeredSizes(product: Pick<Product, "sizes" | "category">, categories: readonly CategoryDef[]): string[] {
+  const rule = sizeRuleFor(categories, product.category);
+  if (rule === "none") return [];
+  if (product.sizes && product.sizes.length > 0) return [...product.sizes];
+  return rule === "required" ? [...DEFAULT_SIZES] : [];
+}
+
+/* ───────────────────────── Flash sale ───────────────────────── */
+
+export type Sale = {
+  /** The owner's on/off switch. A sale past endsAt is over even while this is still true. */
+  active: boolean;
+  /** Banner text, e.g. "Venta de Posadas". May be empty (the shop then shows a generic "Flash sale"). */
+  title: Localized;
+  /** Whole percent off retail prices, 1–90. */
+  discount: number;
+  /** ISO time when the sale ends; missing = until the owner switches it off. */
+  endsAt?: string;
+};
+
+/* ───────────────────────── Whole catalogue ───────────────────────── */
+
+/** Everything the owner edits, as the API returns it and the shop shows it. */
+export type CatalogData = {
+  products: Product[];
+  categories: CategoryDef[];
+  sale: Sale | null;
+};
+
+/** What the Worker stores in R2. Version 1 (before 2026-12-16) had only products. */
+export type Catalog = CatalogData & {
+  version: 2;
   /** ISO timestamp of the last save; used to refuse saves made from an outdated copy. */
   updatedAt: string;
-  products: Product[];
 };
 
 export const LIMITS = {
   maxProducts: 200,
+  maxCategories: 24,
+  maxColors: 12,
   name: 80,
+  categoryName: 40,
+  color: 30,
   badge: 30,
   description: 600,
   alt: 200,
+  saleTitle: 80,
   maxPrice: 1_000_000,
   idLength: 64,
+  minDiscount: 1,
+  maxDiscount: 90,
 } as const;
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -123,8 +195,55 @@ function isSafeImageUrl(url: string): boolean {
   }
 }
 
-/** Validate and normalise one product. Unknown fields are dropped. */
-export function sanitizeProduct(input: unknown): Result<Product> {
+/** A positive price rounded to cents, or undefined when absent. */
+function cleanPrice(value: unknown): Result<number | undefined> {
+  if (value === undefined || value === null || value === "") return { ok: true, value: undefined };
+  const price = Number(value);
+  if (!Number.isFinite(price) || price <= 0 || price > LIMITS.maxPrice) return { ok: false, error: "invalid price" };
+  return { ok: true, value: Math.round(price * 100) / 100 };
+}
+
+/* ── categories ── */
+
+/** Validate one category. An unknown size rule becomes "required". */
+export function sanitizeCategory(input: unknown): Result<CategoryDef> {
+  if (!isRecord(input)) return { ok: false, error: "category is not an object" };
+  const id = cleanText(input.id, LIMITS.idLength);
+  if (!ID_PATTERN.test(id)) return { ok: false, error: `invalid category id "${id}"` };
+  const name = cleanLocalized(input.name, LIMITS.categoryName);
+  if (!name.es) return { ok: false, error: `category ${id}: name is required` };
+  const sizes = SIZE_RULES.includes(input.sizes as SizeRule) ? (input.sizes as SizeRule) : "required";
+  return { ok: true, value: { id, name, sizes } };
+}
+
+/** Validate the category list: 1 to maxCategories, unique ids, unique Spanish names (ignoring case and accents). */
+export function sanitizeCategories(input: unknown): Result<CategoryDef[]> {
+  if (!Array.isArray(input)) return { ok: false, error: "categories must be a list" };
+  if (input.length === 0) return { ok: false, error: "at least one category is required" };
+  if (input.length > LIMITS.maxCategories) return { ok: false, error: `at most ${LIMITS.maxCategories} categories` };
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  const categories: CategoryDef[] = [];
+  for (const item of input) {
+    const result = sanitizeCategory(item);
+    if (!result.ok) return result;
+    const key = normalizeName(result.value.name.es);
+    if (ids.has(result.value.id)) return { ok: false, error: `duplicate category id "${result.value.id}"` };
+    if (names.has(key)) return { ok: false, error: `duplicate category name "${result.value.name.es}"` };
+    ids.add(result.value.id);
+    names.add(key);
+    categories.push(result.value);
+  }
+  return { ok: true, value: categories };
+}
+
+/* ── products ── */
+
+/**
+ * Validate and normalise one product against the catalogue's categories. Unknown fields are dropped.
+ * A legacy category key is moved to its new category when that category exists.
+ */
+export function sanitizeProduct(input: unknown, categories: readonly CategoryDef[] = DEFAULT_CATEGORIES): Result<Product> {
   if (!isRecord(input)) return { ok: false, error: "product is not an object" };
 
   const id = cleanText(input.id, LIMITS.idLength);
@@ -134,11 +253,16 @@ export function sanitizeProduct(input: unknown): Result<Product> {
   if (!name.es) return { ok: false, error: `${id}: name is required` };
 
   const rawCategory = typeof input.category === "string" ? input.category : "";
-  const category = (LEGACY_CATEGORIES[rawCategory] ?? rawCategory) as ProductCategory;
-  if (!PRODUCT_CATEGORIES.includes(category)) return { ok: false, error: `${id}: invalid category` };
+  let category = rawCategory;
+  if (!findCategory(categories, category)) {
+    const legacy = LEGACY_CATEGORIES[rawCategory];
+    if (legacy && findCategory(categories, legacy)) category = legacy;
+    else return { ok: false, error: `${id}: unknown category "${rawCategory}"` };
+  }
+  const rule = sizeRuleFor(categories, category);
 
   const image = cleanText(input.image, 1000);
-  if (!image || !isSafeImageUrl(image)) return { ok: false, error: `${id}: image must be an https URL` };
+  if (image && !isSafeImageUrl(image)) return { ok: false, error: `${id}: image must be a site path or an https URL` };
 
   const product: Product = {
     id,
@@ -153,17 +277,31 @@ export function sanitizeProduct(input: unknown): Result<Product> {
   const imageKey = cleanText(input.imageKey, LIMITS.idLength);
   if (imageKey && /^[a-z0-9-]+$/.test(imageKey)) product.imageKey = imageKey;
 
-  if (input.price !== undefined && input.price !== null && input.price !== "") {
-    const price = Number(input.price);
-    if (!Number.isFinite(price) || price <= 0 || price > LIMITS.maxPrice) {
-      return { ok: false, error: `${id}: invalid price` };
-    }
-    product.price = Math.round(price * 100) / 100;
-  }
+  const price = cleanPrice(input.price);
+  if (!price.ok) return { ok: false, error: `${id}: invalid price` };
+  if (price.value !== undefined) product.price = price.value;
 
-  if (Array.isArray(input.sizes) && CATEGORY_SIZES[category] !== "none") {
+  const wholesale = cleanPrice(input.wholesalePrice);
+  if (!wholesale.ok) return { ok: false, error: `${id}: invalid wholesale price` };
+  if (wholesale.value !== undefined) product.wholesalePrice = wholesale.value;
+
+  if (Array.isArray(input.sizes) && rule !== "none") {
     const sizes = SIZE_OPTIONS.filter((size) => (input.sizes as unknown[]).includes(size));
     if (sizes.length > 0) product.sizes = [...sizes];
+  }
+
+  if (Array.isArray(input.colors)) {
+    const seen = new Set<string>();
+    const colors: string[] = [];
+    for (const raw of input.colors) {
+      const color = cleanText(raw, LIMITS.color);
+      const key = normalizeName(color);
+      if (!color || seen.has(key)) continue;
+      seen.add(key);
+      colors.push(color);
+      if (colors.length === LIMITS.maxColors) break;
+    }
+    if (colors.length > 0) product.colors = colors;
   }
 
   if (isRecord(input.badge)) {
@@ -182,13 +320,13 @@ export function sanitizeProduct(input: unknown): Result<Product> {
 }
 
 /** Validate a whole product list: every product valid, ids unique, size within limits. */
-export function sanitizeProducts(input: unknown): Result<Product[]> {
+export function sanitizeProducts(input: unknown, categories: readonly CategoryDef[] = DEFAULT_CATEGORIES): Result<Product[]> {
   if (!Array.isArray(input)) return { ok: false, error: "products must be a list" };
   if (input.length > LIMITS.maxProducts) return { ok: false, error: `at most ${LIMITS.maxProducts} products` };
   const seen = new Set<string>();
   const products: Product[] = [];
   for (const item of input) {
-    const result = sanitizeProduct(item);
+    const result = sanitizeProduct(item, categories);
     if (!result.ok) return result;
     if (seen.has(result.value.id)) return { ok: false, error: `duplicate id "${result.value.id}"` };
     seen.add(result.value.id);
@@ -197,9 +335,62 @@ export function sanitizeProducts(input: unknown): Result<Product[]> {
   return { ok: true, value: products };
 }
 
-/** A readable, unique id from the Spanish name, e.g. "kurti-flores-azules-7k2q". */
-export function makeProductId(name: string, taken: Iterable<string>, random: () => string): string {
-  const base =
+/* ── sale ── */
+
+/** Validate the flash sale. null/undefined = no sale. */
+export function sanitizeSale(input: unknown): Result<Sale | null> {
+  if (input === null || input === undefined) return { ok: true, value: null };
+  if (!isRecord(input)) return { ok: false, error: "sale is not an object" };
+  const discount = Number(input.discount);
+  if (!Number.isInteger(discount) || discount < LIMITS.minDiscount || discount > LIMITS.maxDiscount) {
+    return { ok: false, error: `sale discount must be a whole number from ${LIMITS.minDiscount} to ${LIMITS.maxDiscount}` };
+  }
+  const sale: Sale = {
+    active: input.active === true,
+    title: cleanLocalized(input.title, LIMITS.saleTitle),
+    discount,
+  };
+  if (input.endsAt !== undefined && input.endsAt !== null && input.endsAt !== "") {
+    const time = typeof input.endsAt === "string" ? Date.parse(input.endsAt) : Number.NaN;
+    if (!Number.isFinite(time)) return { ok: false, error: "sale endsAt must be an ISO date" };
+    sale.endsAt = new Date(time).toISOString();
+  }
+  return { ok: true, value: sale };
+}
+
+/* ── everything ── */
+
+/**
+ * Validate a whole catalogue. Missing categories (catalogues saved before categories existed) mean
+ * DEFAULT_CATEGORIES; a missing sale means no sale.
+ */
+export function sanitizeCatalogData(input: { products: unknown; categories?: unknown; sale?: unknown }): Result<CatalogData> {
+  const categories: Result<CategoryDef[]> =
+    input.categories === undefined || input.categories === null
+      ? { ok: true, value: cloneCategories(DEFAULT_CATEGORIES) }
+      : sanitizeCategories(input.categories);
+  if (!categories.ok) return categories;
+  const products = sanitizeProducts(input.products, categories.value);
+  if (!products.ok) return products;
+  const sale = sanitizeSale(input.sale);
+  if (!sale.ok) return sale;
+  return { ok: true, value: { products: products.value, categories: categories.value, sale: sale.value } };
+}
+
+/* ───────────────────────── Ids and names ───────────────────────── */
+
+/** Lowercase, accents removed, spaces collapsed: for comparing names typed by people. */
+export function normalizeName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function slug(name: string, fallback: string): string {
+  return (
     name
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
@@ -207,9 +398,25 @@ export function makeProductId(name: string, taken: Iterable<string>, random: () 
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 40)
-      .replace(/-+$/g, "") || "producto";
+      .replace(/-+$/g, "") || fallback
+  );
+}
+
+/** A readable, unique id from the Spanish name, e.g. "kurti-flores-azules-7k2q". */
+export function makeProductId(name: string, taken: Iterable<string>, random: () => string): string {
+  const base = slug(name, "producto");
   const used = new Set(taken);
   let id = `${base}-${random()}`;
   while (used.has(id)) id = `${base}-${random()}`;
   return id;
+}
+
+/** A readable, unique category id from the Spanish name, e.g. "leggings" or "leggings-2". */
+export function makeCategoryId(name: string, taken: Iterable<string>): string {
+  const base = slug(name, "categoria");
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
 }

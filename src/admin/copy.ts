@@ -1,4 +1,4 @@
-import type { ProductCategory } from "../lib/catalog";
+import type { SizeRule } from "../lib/catalog";
 
 /** Labels the panel offers for the product badge; stored on the product as { es, en }. */
 export const BADGE_PRESETS = [
@@ -7,6 +7,9 @@ export const BADGE_PRESETS = [
   { es: "Oferta", en: "Sale" },
   { es: "Hecho a mano", en: "Handmade" },
 ] as const;
+
+/** The shop's address, for the WhatsApp message announcing a sale. */
+export const SHOP_URL = "https://dubaioutfits.net";
 
 const es = {
   htmlLang: "es-MX",
@@ -40,6 +43,14 @@ const es = {
     logout: "Cerrar sesión",
   },
 
+  tabs: {
+    label: "Secciones del panel",
+    products: "Productos",
+    categories: "Categorías",
+    sale: "Promoción",
+    saleLive: "en vivo",
+  },
+
   list: {
     title: "Tus productos",
     count: (n: number) => (n === 1 ? "1 producto" : `${n} productos`),
@@ -53,27 +64,40 @@ const es = {
     moveDownLabel: (name: string) => `Bajar ${name} un lugar`,
     position: (n: number) => `Lugar ${n}`,
     priceTbd: "Precio por confirmar",
+    wholesale: (price: string) => `Mayoreo ${price} / pieza`,
+    colors: (colors: string[]) => (colors.length === 1 ? `Color: ${colors[0]}` : `Colores: ${colors.join(", ")}`),
+    noPhoto: "Sin foto",
     seedNote:
       "La tienda todavía muestra el catálogo original. En cuanto guardes tu primer cambio, mostrará esta lista.",
     empty: "Todavía no hay productos. Toca “Agregar producto” para subir el primero.",
     loadError: "No se pudieron cargar los productos. Revisa tu internet.",
     retry: "Reintentar",
     saving: "Guardando…",
+    addMany: "Agregar varios",
+    addManyShort: "Varios",
+    addManyLabel: "Agregar varios productos a la vez",
+    searchLabel: "Buscar productos",
+    searchPlaceholder: "Buscar por nombre, categoría o color",
+    searchClear: "Borrar búsqueda",
+    searchCount: (shown: number, total: number) => `${shown} de ${total}`,
+    searchEmpty: (query: string) => `Ningún producto coincide con “${query}”.`,
+    searchOrderHint: "Para cambiar el orden, borra la búsqueda.",
   },
 
   form: {
     addTitle: "Nuevo producto",
     editTitle: "Editar producto",
     photo: "Foto",
-    photoRequired: "Agrega una foto del producto.",
     photoPick: "Tomar o elegir foto",
     photoChange: "Cambiar foto",
+    photoRemove: "Quitar foto",
     photoHint: "Usa una foto vertical y bien iluminada. La ajustamos de tamaño por ti.",
+    photoNoneHint: "Sin foto se muestra un marco “Foto pronto”.",
     photoPreparing: "Preparando foto…",
     photoError: "No pudimos leer esta foto. Prueba con otra (JPG o PNG).",
     photoTooBig: "La foto es demasiado pesada. Prueba con otra.",
     photoPreviewAlt: "Vista previa de la foto",
-    photoMissing: "La foto de este producto ya no existe. Elige una foto nueva.",
+    photoMissing: "La foto de este producto ya no existe. Elige una nueva o guarda sin foto.",
     photoReupload: "La foto no quedó guardada. Toca Guardar para subirla de nuevo.",
     nameEs: "Nombre",
     nameRequired: "Escribe el nombre del producto.",
@@ -81,7 +105,21 @@ const es = {
     price: "Precio (MXN)",
     priceHint: "Déjalo vacío si el precio está por confirmar.",
     priceInvalid: "Escribe solo el número, por ejemplo 450.",
+    wholesale: "Precio de mayoreo (MXN, por pieza)",
+    wholesaleHint: "Precio por pieza al comprar 6 o más del mismo modelo. Vacío = se pregunta por WhatsApp.",
+    wholesaleInvalid: "Escribe solo el número, por ejemplo 380.",
     category: "Categoría",
+    categoryMissing: "Esa categoría ya no existe. Elige otra.",
+    colors: "Colores",
+    colorsHint: (max: number) => `Escribe un color y toca Agregar (o Enter). El cliente elige uno. Hasta ${max}.`,
+    colorPlaceholder: "Ej. Rojo vino",
+    colorAdd: "Agregar",
+    colorAddLabel: "Agregar color",
+    colorRemove: (color: string) => `Quitar ${color}`,
+    colorsAdded: "Colores agregados",
+    colorDuplicate: "Ese color ya está en la lista.",
+    colorLimit: (max: number) => `Puedes poner hasta ${max} colores.`,
+    colorLong: (max: number) => `Un color puede tener hasta ${max} letras. Acórtalo y vuelve a agregarlo.`,
     sizes: "Tallas",
     sizesHint: "Toca las tallas que tienes. Si es talla única, elige “Unitalla”.",
     sizesRequired: "Elige al menos una talla.",
@@ -116,7 +154,11 @@ const es = {
   discard: {
     title: "¿Salir sin guardar?",
     text: "Perderás los cambios que hiciste en este producto.",
+    textCategory: "Perderás los cambios que hiciste en esta categoría.",
+    textBulk: "Perderás el texto que pegaste.",
+    textSale: "Tienes cambios sin guardar en la promoción. Si cierras sesión, se pierden.",
     confirm: "Salir sin guardar",
+    confirmSignOut: "Cerrar sesión sin guardar",
     cancel: "Seguir editando",
   },
 
@@ -125,8 +167,9 @@ const es = {
     deleted: "Eliminado. Ya no aparece en la tienda.",
     conflict:
       "El catálogo se cambió desde otro lugar (otro teléfono o pestaña). Ya cargamos la lista más reciente: revísala y repite tu cambio.",
-    invalid: "No se pudo guardar. Revisa los datos del producto e inténtalo de nuevo.",
+    invalid: "No se pudo guardar. Revisa los datos e inténtalo de nuevo.",
     limit: (n: number) => `La tienda admite hasta ${n} productos. Elimina alguno para agregar otro.`,
+    categoryLimit: (n: number) => `La tienda admite hasta ${n} categorías. Elimina alguna para agregar otra.`,
     conflictSame:
       "Se guardaron cambios desde otro lugar (otro teléfono o pestaña). Ya cargamos la lista más reciente y tu producto sigue aquí: toca Guardar otra vez.",
     conflictChanged:
@@ -141,12 +184,171 @@ const es = {
     dismiss: "Cerrar aviso",
   },
 
-  categories: {
-    kurti: "Kurtis de la India",
-    dresses: "Vestidos florales",
-    undergarments: "Ropa interior",
-    nightwear: "Pijamas e invierno",
-  } satisfies Record<ProductCategory, string>,
+  sizeRules: {
+    required: { label: "Tallas obligatorias", hint: "El cliente elige una talla al comprar (ropa)." },
+    optional: { label: "Tallas opcionales", hint: "Solo se pide talla si la marcas en el producto (p. ej. chales de talla única)." },
+    none: { label: "Sin tallas", hint: "Nunca se pide talla (accesorios, perfumes)." },
+  } satisfies Record<SizeRule, { label: string; hint: string }>,
+
+  categoriesTab: {
+    title: "Tus categorías",
+    count: (n: number) => (n === 1 ? "1 categoría" : `${n} categorías`),
+    orderHint: "La tienda las muestra como fotos en este mismo orden.",
+    add: "Nueva categoría",
+    edit: "Editar",
+    editLabel: (name: string) => `Editar la categoría ${name}`,
+    remove: "Eliminar",
+    removeLabel: (name: string) => `Eliminar la categoría ${name}`,
+    moveUpLabel: (name: string) => `Subir ${name} un lugar`,
+    moveDownLabel: (name: string) => `Bajar ${name} un lugar`,
+    products: (n: number) => (n === 1 ? "1 producto" : `${n} productos`),
+    removeBlocked: (n: number) =>
+      n === 1 ? "Para eliminarla, mueve o elimina su producto primero." : `Para eliminarla, mueve o elimina sus ${n} productos primero.`,
+    removeLast: "Debe quedar al menos una categoría.",
+    deleted: "Categoría eliminada. Ya no aparece en la tienda.",
+    confirmDelete: {
+      title: "¿Eliminar esta categoría?",
+      text: (name: string) => `“${name}” dejará de aparecer en la tienda.`,
+      confirm: "Sí, eliminar",
+      cancel: "No, conservar",
+    },
+    conflictSame:
+      "Se guardaron cambios desde otro lugar (otro teléfono o pestaña). Ya cargamos lo más reciente y tu categoría sigue aquí: toca Guardar otra vez.",
+    conflictChanged: "Esta categoría se cambió desde otro lugar. Abrimos la versión más reciente: repite tu cambio y guarda.",
+    conflictDeleted: "Esta categoría se eliminó desde otro lugar, así que tu cambio no se guardó.",
+    notEmpty: (n: number) =>
+      n === 1
+        ? "Esta categoría tiene un producto ahora (se agregó desde otro lugar). Muévelo o elimínalo primero."
+        : `Esta categoría tiene ${n} productos ahora (se agregaron desde otro lugar). Muévelos o elimínalos primero.`,
+    form: {
+      addTitle: "Nueva categoría",
+      editTitle: "Editar categoría",
+      nameEs: "Nombre",
+      namePlaceholder: "Ej. Leggings",
+      nameRequired: "Escribe el nombre de la categoría.",
+      nameTaken: "Ya existe una categoría con ese nombre.",
+      nameEn: "Nombre en inglés",
+      nameEnHint: "Si lo dejas vacío, la tienda en inglés usa el nombre en español.",
+      sizes: "Tallas",
+      sizesNoneNote: (n: number) =>
+        n === 1 ? "Al guardar, se quitan las tallas de su producto." : `Al guardar, se quitan las tallas de sus ${n} productos.`,
+      sizesRequiredNote: (sizes: string) => `Los productos sin tallas marcadas ofrecerán ${sizes}.`,
+    },
+  },
+
+  bulk: {
+    title: "Agregar varios productos",
+    intro: "Pega o escribe un producto por línea, en este orden:",
+    format: "Nombre, Categoría, Precio, Mayoreo, Colores",
+    formatNote: "Escribe los precios sin comas (1250, no 1,250) y separa los colores con |.",
+    exampleLabel: "Ejemplo:",
+    example: "Kurti Rosas, Kurtis de la India, 450, 380, Rosa|Vino",
+    help: "Más ayuda",
+    notes: [
+      "Precio, Mayoreo y Colores son opcionales. Sin precio se muestra “Precio por confirmar”.",
+      "Si la categoría no existe, se crea una nueva.",
+      "Se agregan sin foto ni descripción: complétalos después con “Editar”.",
+      "También puedes copiar y pegar columnas desde Excel o Google Sheets; ahí los precios pueden llevar coma (1,250) y los colores pueden ir separados con comas.",
+    ],
+    textLabel: "Productos (uno por línea)",
+    placeholder: "Kurti Rosas, Kurtis de la India, 450, 380, Rosa|Vino\nVestido Azul, Vestidos florales, 520",
+    preview: "Vista previa",
+    previewEmpty: "Aquí verás cada producto antes de agregarlo.",
+    summary: (ready: number, problems: number) =>
+      [
+        ready === 1 ? "1 listo" : `${ready} listos`,
+        problems > 0 ? (problems === 1 ? "1 con problemas (no se agrega)" : `${problems} con problemas (no se agregan)`) : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    newCategories: (names: string[]) =>
+      names.length === 1
+        ? `Se creará la categoría nueva “${names[0]}” (con tallas obligatorias; puedes cambiarla en Categorías).`
+        : `Se crearán ${names.length} categorías nuevas: ${names.map((n) => `“${n}”`).join(", ")} (con tallas obligatorias; puedes cambiarlas en Categorías).`,
+    newTag: "Nueva",
+    line: (n: number) => `Línea ${n}`,
+    lineReady: "Lista",
+    lineProblems: "Con problemas",
+    noName: "Sin nombre",
+    noCategory: "Sin categoría",
+    wholesale: (price: string) => `Mayoreo ${price}`,
+    problems: {
+      name: "Falta el nombre.",
+      nameLong: (max: number) => `El nombre es muy largo (máximo ${max} letras).`,
+      category: "Falta la categoría.",
+      categoryLong: (max: number) => `El nombre de la categoría es muy largo (máximo ${max} letras).`,
+      price: "El precio no es válido: escribe solo el número, por ejemplo 450.",
+      wholesale: "El precio de mayoreo no es válido: escribe solo el número, por ejemplo 380.",
+      colorLong: (max: number) => `Un color es muy largo (máximo ${max} letras).`,
+      tooManyColors: (max: number) => `Hay demasiados colores (máximo ${max}).`,
+      columns: "Sobran columnas: escribe los precios sin comas (1250) y separa los colores con |.",
+      thousands: "Parece un precio con coma (1,250): la coma lo partió en dos columnas. Escríbelo sin coma: 1250.",
+      wholesaleAbove:
+        "El precio de mayoreo es mayor que el de menudeo. Revisa el orden (primero menudeo, luego mayoreo) y escribe los precios sin comas.",
+      colorNumber: "Un color es solo un número: ¿es un precio? Escribe los precios sin comas (1250) y separa los colores con |.",
+      categoryLimit: (max: number) => `No caben más categorías nuevas (la tienda admite hasta ${max}).`,
+      productLimit: (max: number) => `No cabe: la tienda admite hasta ${max} productos.`,
+    },
+    submit: (n: number) => (n === 0 ? "Agregar productos" : n === 1 ? "Agregar 1 producto" : `Agregar ${n} productos`),
+    saving: "Agregando…",
+    added: (n: number) => (n === 1 ? "Se agregó 1 producto. Ya se ve en la tienda." : `Se agregaron ${n} productos. Ya se ven en la tienda.`),
+    addedLeftover: (n: number) =>
+      `${n === 1 ? "Se agregó 1 producto" : `Se agregaron ${n} productos`}. Dejamos aquí las líneas con problemas para que las corrijas.`,
+    conflict:
+      "Se guardaron cambios desde otro lugar (otro teléfono o pestaña). Ya cargamos lo más reciente: revisa la vista previa y toca Agregar otra vez.",
+  },
+
+  sale: {
+    title: "Promoción",
+    intro: "Un descuento en todos los precios de menudeo, con un banner arriba de la tienda.",
+    statusLabel: "En la tienda ahora",
+    statusOff: "Apagada",
+    statusLive: (left: string) => `En vivo · termina en ${left}`,
+    statusLiveNoEnd: "En vivo · sin fecha de fin",
+    statusEnded: (when: string) => `Terminó el ${when}`,
+    endedHint: "Apágala o elige una nueva fecha de fin y guarda.",
+    left: (days: number, hours: number, minutes: number) =>
+      days > 0 ? `${days} d ${hours} h` : hours > 0 ? `${hours} h ${minutes} min` : `${Math.max(1, minutes)} min`,
+    // Neutral on purpose: it is the switch's accessible name, and the switch itself announces on/off.
+    switchLabel: "Mostrar la promoción en la tienda",
+    on: "Encendida",
+    off: "Apagada",
+    switchHint: "Encendida, la tienda muestra el banner y los precios con descuento. Los cambios se ven al guardar.",
+    titleEs: "Título",
+    titlePlaceholder: "Venta flash",
+    titleHint: "Ej. Venta de Posadas. Si lo dejas vacío, la tienda dice “Venta flash”.",
+    titleEn: "Título en inglés",
+    titleEnPlaceholder: "Flash sale",
+    discount: "Descuento",
+    discountHint: "Número entero del 1 al 90. Se aplica a los precios de menudeo; el mayoreo no cambia.",
+    discountInvalid: "Escribe un número entero del 1 al 90.",
+    endsAt: "Termina",
+    endsAtHint: "Con la hora de este teléfono. Sin fecha, sigue hasta que la apagues.",
+    endsAtClear: "Quitar fecha",
+    endsAtPast: "Esa fecha ya pasó. Elige una fecha futura, quítala o apaga la promoción.",
+    endsAtInvalid: "Esa fecha no es válida.",
+    save: "Guardar promoción",
+    saving: "Guardando…",
+    unsaved: "Tienes cambios sin guardar.",
+    saved: "Promoción guardada. Ya se ve en la tienda.",
+    savedOff: "Promoción apagada. La tienda ya muestra los precios normales.",
+    conflictSame:
+      "Se guardaron cambios desde otro lugar (otro teléfono o pestaña). Tu promoción sigue aquí: toca Guardar otra vez.",
+    conflictChanged: "La promoción se cambió desde otro lugar. Mostramos la versión más reciente: repite tu cambio y guarda.",
+    preview: "Vista previa del banner",
+    previewOff: "Apagada: la tienda no muestra el banner.",
+    previewEnded: "Con esa fecha la promoción ya terminó y no se muestra.",
+    bannerGeneric: "Venta flash",
+    bannerEnds: "Termina en",
+    whatsapp: "Mensaje para WhatsApp",
+    whatsappHint: "Para anunciar la promoción en tus estados o grupos.",
+    whatsappDisabled: "Enciende y guarda la promoción para copiar el mensaje.",
+    copy: "Copiar mensaje para WhatsApp",
+    copied: "Mensaje copiado. Pégalo en WhatsApp.",
+    copyFailed: "No se pudo copiar. Mantén presionado el mensaje para copiarlo.",
+    message: (title: string, discount: number, until: string | null) =>
+      `🔥 ${title}: -${discount}% en toda la tienda${until ? ` hasta el ${until}` : ""}. Compra en ${SHOP_URL}`,
+  },
 };
 
 export type AdminCopy = typeof es;
@@ -183,6 +385,14 @@ const en: AdminCopy = {
     logout: "Sign out",
   },
 
+  tabs: {
+    label: "Admin sections",
+    products: "Products",
+    categories: "Categories",
+    sale: "Sale",
+    saleLive: "live",
+  },
+
   list: {
     title: "Your products",
     count: (n: number) => (n === 1 ? "1 product" : `${n} products`),
@@ -196,26 +406,39 @@ const en: AdminCopy = {
     moveDownLabel: (name: string) => `Move ${name} down one place`,
     position: (n: number) => `Place ${n}`,
     priceTbd: "Price to be confirmed",
+    wholesale: (price: string) => `Wholesale ${price} / piece`,
+    colors: (colors: string[]) => (colors.length === 1 ? `Colour: ${colors[0]}` : `Colours: ${colors.join(", ")}`),
+    noPhoto: "No photo",
     seedNote: "The shop still shows the original catalogue. As soon as you save your first change, it will show this list.",
     empty: "No products yet. Tap “Add product” to upload the first one.",
     loadError: "Could not load the products. Check your connection.",
     retry: "Try again",
     saving: "Saving…",
+    addMany: "Add several",
+    addManyShort: "Several",
+    addManyLabel: "Add several products at once",
+    searchLabel: "Search products",
+    searchPlaceholder: "Search by name, category or colour",
+    searchClear: "Clear search",
+    searchCount: (shown: number, total: number) => `${shown} of ${total}`,
+    searchEmpty: (query: string) => `No product matches “${query}”.`,
+    searchOrderHint: "To change the order, clear the search.",
   },
 
   form: {
     addTitle: "New product",
     editTitle: "Edit product",
     photo: "Photo",
-    photoRequired: "Add a photo of the product.",
     photoPick: "Take or choose a photo",
     photoChange: "Change photo",
+    photoRemove: "Remove photo",
     photoHint: "Use a portrait, well-lit photo. We resize it for you.",
+    photoNoneHint: "Without a photo the shop shows a “Photo coming soon” frame.",
     photoPreparing: "Preparing photo…",
     photoError: "We could not read this photo. Try another one (JPG or PNG).",
     photoTooBig: "The photo is too large. Try another one.",
     photoPreviewAlt: "Photo preview",
-    photoMissing: "This product's photo no longer exists. Choose a new photo.",
+    photoMissing: "This product's photo no longer exists. Choose a new one or save without a photo.",
     photoReupload: "The photo was not kept. Tap Save to upload it again.",
     nameEs: "Name (Spanish)",
     nameRequired: "Enter the product name.",
@@ -223,7 +446,21 @@ const en: AdminCopy = {
     price: "Price (MXN)",
     priceHint: "Leave empty if the price is to be confirmed.",
     priceInvalid: "Enter just the number, for example 450.",
+    wholesale: "Wholesale price (MXN, per piece)",
+    wholesaleHint: "Price per piece when buying 6 or more of the same style. Empty = asked on WhatsApp.",
+    wholesaleInvalid: "Enter just the number, for example 380.",
     category: "Category",
+    categoryMissing: "That category no longer exists. Choose another one.",
+    colors: "Colours",
+    colorsHint: (max: number) => `Type a colour and tap Add (or Enter). The customer picks one. Up to ${max}.`,
+    colorPlaceholder: "e.g. Wine red",
+    colorAdd: "Add",
+    colorAddLabel: "Add colour",
+    colorRemove: (color: string) => `Remove ${color}`,
+    colorsAdded: "Colours added",
+    colorDuplicate: "That colour is already in the list.",
+    colorLimit: (max: number) => `You can add up to ${max} colours.`,
+    colorLong: (max: number) => `A colour can have up to ${max} characters. Shorten it and add it again.`,
     sizes: "Sizes",
     sizesHint: "Tap the sizes you have. For one-size pieces, choose “Unitalla”.",
     sizesRequired: "Choose at least one size.",
@@ -258,7 +495,11 @@ const en: AdminCopy = {
   discard: {
     title: "Leave without saving?",
     text: "You will lose the changes you made to this product.",
+    textCategory: "You will lose the changes you made to this category.",
+    textBulk: "You will lose the text you pasted.",
+    textSale: "You have unsaved changes to the sale. If you sign out, they are lost.",
     confirm: "Leave without saving",
+    confirmSignOut: "Sign out without saving",
     cancel: "Keep editing",
   },
 
@@ -267,8 +508,9 @@ const en: AdminCopy = {
     deleted: "Deleted. It is no longer in the shop.",
     conflict:
       "The catalogue was changed somewhere else (another phone or tab). We loaded the latest list: check it and repeat your change.",
-    invalid: "Could not save. Check the product details and try again.",
+    invalid: "Could not save. Check the details and try again.",
     limit: (n: number) => `The shop holds up to ${n} products. Delete one to add another.`,
+    categoryLimit: (n: number) => `The shop holds up to ${n} categories. Delete one to add another.`,
     conflictSame:
       "Changes were saved somewhere else (another phone or tab). We loaded the latest list and your product is still here: tap Save again.",
     conflictChanged:
@@ -283,11 +525,169 @@ const en: AdminCopy = {
     dismiss: "Dismiss message",
   },
 
-  categories: {
-    kurti: "Indian Kurtis",
-    dresses: "Floral Dresses",
-    undergarments: "Undergarments",
-    nightwear: "Night Suits & Winter",
+  sizeRules: {
+    required: { label: "Sizes required", hint: "Customers pick a size when buying (clothing)." },
+    optional: { label: "Sizes optional", hint: "A size is only asked when you tick sizes on the product (e.g. one-size stoles)." },
+    none: { label: "No sizes", hint: "Never asks for a size (accessories, perfume)." },
+  },
+
+  categoriesTab: {
+    title: "Your categories",
+    count: (n: number) => (n === 1 ? "1 category" : `${n} categories`),
+    orderHint: "The shop shows them as picture tiles in this same order.",
+    add: "New category",
+    edit: "Edit",
+    editLabel: (name: string) => `Edit the category ${name}`,
+    remove: "Delete",
+    removeLabel: (name: string) => `Delete the category ${name}`,
+    moveUpLabel: (name: string) => `Move ${name} up one place`,
+    moveDownLabel: (name: string) => `Move ${name} down one place`,
+    products: (n: number) => (n === 1 ? "1 product" : `${n} products`),
+    removeBlocked: (n: number) =>
+      n === 1 ? "To delete it, move or delete its product first." : `To delete it, move or delete its ${n} products first.`,
+    removeLast: "At least one category must remain.",
+    deleted: "Category deleted. It is no longer in the shop.",
+    confirmDelete: {
+      title: "Delete this category?",
+      text: (name: string) => `“${name}” will no longer appear in the shop.`,
+      confirm: "Yes, delete",
+      cancel: "No, keep it",
+    },
+    conflictSame:
+      "Changes were saved somewhere else (another phone or tab). We loaded the latest version and your category is still here: tap Save again.",
+    conflictChanged: "This category was changed somewhere else. We opened the latest version: repeat your change and save.",
+    conflictDeleted: "This category was deleted somewhere else, so your change was not saved.",
+    notEmpty: (n: number) =>
+      n === 1
+        ? "This category now has a product (added somewhere else). Move or delete it first."
+        : `This category now has ${n} products (added somewhere else). Move or delete them first.`,
+    form: {
+      addTitle: "New category",
+      editTitle: "Edit category",
+      nameEs: "Name (Spanish)",
+      namePlaceholder: "e.g. Leggings",
+      nameRequired: "Enter the category name.",
+      nameTaken: "A category with that name already exists.",
+      nameEn: "Name in English",
+      nameEnHint: "If empty, the English shop uses the Spanish name.",
+      sizes: "Sizes",
+      sizesNoneNote: (n: number) =>
+        n === 1 ? "Saving removes the sizes of its product." : `Saving removes the sizes of its ${n} products.`,
+      sizesRequiredNote: (sizes: string) => `Products without ticked sizes will offer ${sizes}.`,
+    },
+  },
+
+  bulk: {
+    title: "Add several products",
+    intro: "Paste or type one product per line, in this order:",
+    format: "Nombre, Categoría, Precio, Mayoreo, Colores",
+    formatNote: "Write prices without commas (1250, not 1,250) and separate colours with |.",
+    exampleLabel: "Example:",
+    example: "Kurti Rosas, Kurtis de la India, 450, 380, Rosa|Vino",
+    help: "More help",
+    notes: [
+      "Name, category, retail price, wholesale price, colours. Prices and colours are optional; no price shows “Price to be confirmed”.",
+      "If the category does not exist, a new one is created.",
+      "They are added without photo or description: complete them later with “Edit”.",
+      "You can also copy and paste columns from Excel or Google Sheets; there prices may keep their comma (1,250) and colours may be separated with commas.",
+    ],
+    textLabel: "Products (one per line)",
+    placeholder: "Kurti Rosas, Kurtis de la India, 450, 380, Rosa|Vino\nVestido Azul, Vestidos florales, 520",
+    preview: "Preview",
+    previewEmpty: "Each product shows here before you add it.",
+    summary: (ready: number, problems: number) =>
+      [
+        `${ready} ready`,
+        problems > 0 ? (problems === 1 ? "1 with problems (not added)" : `${problems} with problems (not added)`) : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    newCategories: (names: string[]) =>
+      names.length === 1
+        ? `A new category “${names[0]}” will be created (sizes required; you can change it under Categories).`
+        : `${names.length} new categories will be created: ${names.map((n) => `“${n}”`).join(", ")} (sizes required; you can change them under Categories).`,
+    newTag: "New",
+    line: (n: number) => `Line ${n}`,
+    lineReady: "Ready",
+    lineProblems: "Has problems",
+    noName: "No name",
+    noCategory: "No category",
+    wholesale: (price: string) => `Wholesale ${price}`,
+    problems: {
+      name: "The name is missing.",
+      nameLong: (max: number) => `The name is too long (at most ${max} characters).`,
+      category: "The category is missing.",
+      categoryLong: (max: number) => `The category name is too long (at most ${max} characters).`,
+      price: "The price is not valid: enter just the number, for example 450.",
+      wholesale: "The wholesale price is not valid: enter just the number, for example 380.",
+      colorLong: (max: number) => `A colour is too long (at most ${max} characters).`,
+      tooManyColors: (max: number) => `Too many colours (at most ${max}).`,
+      columns: "Too many columns: write prices without commas (1250) and separate colours with |.",
+      thousands: "This looks like a price with a comma (1,250): the comma split it into two columns. Write it without the comma: 1250.",
+      wholesaleAbove:
+        "The wholesale price is higher than the retail price. Check the order (retail first, then wholesale) and write prices without commas.",
+      colorNumber: "A colour is just a number: is it a price? Write prices without commas (1250) and separate colours with |.",
+      categoryLimit: (max: number) => `No room for more new categories (the shop holds up to ${max}).`,
+      productLimit: (max: number) => `No room: the shop holds up to ${max} products.`,
+    },
+    submit: (n: number) => (n === 0 ? "Add products" : n === 1 ? "Add 1 product" : `Add ${n} products`),
+    saving: "Adding…",
+    added: (n: number) => (n === 1 ? "1 product added. It is already live in the shop." : `${n} products added. They are already live in the shop.`),
+    addedLeftover: (n: number) =>
+      `${n === 1 ? "1 product added" : `${n} products added`}. The lines with problems are still here so you can fix them.`,
+    conflict:
+      "Changes were saved somewhere else (another phone or tab). We loaded the latest version: check the preview and tap Add again.",
+  },
+
+  sale: {
+    title: "Sale",
+    intro: "A discount on every retail price, with a banner at the top of the shop.",
+    statusLabel: "In the shop now",
+    statusOff: "Off",
+    statusLive: (left: string) => `Live · ends in ${left}`,
+    statusLiveNoEnd: "Live · no end date",
+    statusEnded: (when: string) => `Ended on ${when}`,
+    endedHint: "Switch it off or choose a new end date and save.",
+    left: (days: number, hours: number, minutes: number) =>
+      days > 0 ? `${days} d ${hours} h` : hours > 0 ? `${hours} h ${minutes} min` : `${Math.max(1, minutes)} min`,
+    switchLabel: "Show the sale in the shop",
+    on: "On",
+    off: "Off",
+    switchHint: "When on, the shop shows the banner and the discounted prices. Changes go live when you save.",
+    titleEs: "Title (Spanish)",
+    titlePlaceholder: "Venta flash",
+    titleHint: "e.g. Venta de Posadas. If empty, the shop says “Venta flash” (“Flash sale” in English).",
+    titleEn: "Title in English",
+    titleEnPlaceholder: "Flash sale",
+    discount: "Discount",
+    discountHint: "A whole number from 1 to 90. It applies to retail prices; wholesale prices do not change.",
+    discountInvalid: "Enter a whole number from 1 to 90.",
+    endsAt: "Ends",
+    endsAtHint: "In this phone's time. Without a date, it runs until you switch it off.",
+    endsAtClear: "Remove date",
+    endsAtPast: "That date has passed. Choose a future date, remove it or switch the sale off.",
+    endsAtInvalid: "That date is not valid.",
+    save: "Save sale",
+    saving: "Saving…",
+    unsaved: "You have unsaved changes.",
+    saved: "Sale saved. It is already live in the shop.",
+    savedOff: "Sale switched off. The shop shows normal prices again.",
+    conflictSame:
+      "Changes were saved somewhere else (another phone or tab). Your sale is still here: tap Save again.",
+    conflictChanged: "The sale was changed somewhere else. We show the latest version: repeat your change and save.",
+    preview: "Banner preview",
+    previewOff: "Off: the shop does not show the banner.",
+    previewEnded: "With that date the sale has already ended and is not shown.",
+    bannerGeneric: "Flash sale",
+    bannerEnds: "Ends in",
+    whatsapp: "WhatsApp message",
+    whatsappHint: "To announce the sale in your status or groups.",
+    whatsappDisabled: "Switch the sale on and save it to copy the message.",
+    copy: "Copy message for WhatsApp",
+    copied: "Message copied. Paste it in WhatsApp.",
+    copyFailed: "Could not copy. Press and hold the message to copy it.",
+    message: (title: string, discount: number, until: string | null) =>
+      `🔥 ${title}: ${discount}% off everything in the shop${until ? ` until ${until}` : ""}. Shop at ${SHOP_URL}`,
   },
 };
 

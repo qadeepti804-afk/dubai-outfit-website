@@ -16,11 +16,15 @@ export const es = {
     closeNotification: "Cerrar notificación",
     closeViewer: "Cerrar visor",
     cartLabel: (count: number) => `Bolsa de compras: ${count} ${count === 1 ? "artículo" : "artículos"}`,
+    cartLabelWholesale: (count: number) => `Pedido de mayoreo: ${count} ${count === 1 ? "pieza" : "piezas"}`,
+    modeGroup: "Tipo de precio",
     openMenu: "Abrir menú",
     closeMenu: "Cerrar menú",
     mobileMenu: "Menú móvil",
     mainNav: "Principal",
     filterBy: "Filtrar por categoría",
+    prevCategories: "Ver categorías anteriores",
+    nextCategories: "Ver más categorías",
     colorGroup: "Color",
     sizeGroup: "Talla",
     favorites: "Guardar en favoritos",
@@ -40,6 +44,25 @@ export const es = {
 
   announcement: {
     text: "Envío gratis en la CDMX en compras desde $1,000",
+  },
+
+  sale: {
+    defaultTitle: "Venta flash",
+    endsIn: "Termina en",
+    offAria: (discount: number) => `${discount}% de descuento`,
+    regularPrice: "Precio normal",
+    msgPromo: (title: string, discount: number) => `Promoción: ${title} (-${discount}%)`,
+  },
+
+  mode: {
+    retail: "Menudeo",
+    wholesale: "Mayoreo",
+    note: (min: number) => `Precios por pieza · mínimo ${min} piezas por modelo`,
+    perPiece: "/ pieza",
+    perPieceSr: "por pieza",
+    askPrice: "Precio de mayoreo por WhatsApp",
+    priceTbd: "Precio de mayoreo por confirmar",
+    minimum: (min: number) => `Mínimo ${min} piezas por modelo: puedes combinar tallas y colores.`,
   },
 
   nav: {
@@ -134,14 +157,10 @@ export const es = {
     titleLead: "Piezas que todas ",
     titleAccent: "quieren llevar.",
     description: "Bordados florales hechos a mano, siluetas cómodas y colores pensados para cada ocasión.",
-    filters: {
-      Todas: "Todas",
-      kurti: "Kurtis de la India",
-      dresses: "Vestidos florales",
-      undergarments: "Ropa interior",
-      nightwear: "Pijamas e invierno",
-    },
+    all: "Todas",
     pieces: (n: number) => (n === 1 ? "1 pieza" : `${n} piezas`),
+    colors: (n: number) => (n === 1 ? "1 color" : `${n} colores`),
+    photoSoon: "Foto pronto",
     currency: "pesos",
     quickView: "Vista rápida",
     quickViewAria: (name: string) => `Vista rápida de ${name}`,
@@ -161,12 +180,22 @@ export const es = {
     reset: "Reiniciar",
     frameOf: (index: number, total: number) => `${index} / ${total}`,
     size: "Talla",
+    color: "Color",
+    quantity: "Cantidad",
+    decrease: "Una pieza menos",
+    increase: "Una pieza más",
     addToBag: "Agregar a la bolsa",
+    addPieces: (n: number) => (n === 1 ? "Agregar 1 pieza al pedido" : `Agregar ${n} piezas al pedido`),
     adding: "Agregando…",
     added: "¡Agregado!",
     shipping: "Envío gratis en la CDMX desde $1,000. Cambios en 30 días.",
-    addedToast: (name: string, size?: string) =>
-      size ? `${name} (talla ${size}) se agregó a tu bolsa` : `${name} se agregó a tu bolsa`,
+    buyNowMin: (min: number) => `Para pedir directo por WhatsApp elige al menos ${min} piezas, o agrégalas al pedido y combina tallas y colores.`,
+    /** `details` is bag.lineDetails(size, color); may be empty. */
+    addedToast: (name: string, details: string, qty: number, wholesale: boolean) => {
+      const piece = details ? `${name} (${details})` : name;
+      const where = wholesale ? "tu pedido de mayoreo" : "tu bolsa";
+      return qty > 1 ? `${qty} × ${piece} se agregaron a ${where}` : `${piece} se agregó a ${where}`;
+    },
   },
 
   benefits: {
@@ -335,11 +364,22 @@ export const es = {
 
   bag: {
     title: "Tu bolsa",
+    titleWholesale: "Tu pedido de mayoreo",
     close: "Cerrar bolsa",
+    closeWholesale: "Cerrar pedido de mayoreo",
     empty: "Tu bolsa está vacía.",
+    emptyWholesale: "Tu pedido de mayoreo está vacío.",
     emptyHint: "Elige una pieza y tu talla; aquí aparece lista para pedir por WhatsApp.",
+    emptyHintWholesale: (min: number) => `Elige modelos, tallas y colores; mínimo ${min} piezas por modelo para precio de mayoreo.`,
     emptyCta: "Ver la colección",
     size: "Talla",
+    color: "Color",
+    /** "talla M, color Maroon", for the order message and the confirmation; "" when neither. */
+    lineDetails: (size: string, color: string) =>
+      [size && `talla ${size}`, color && `color ${color}`].filter(Boolean).join(", "),
+    missing: (n: number) =>
+      n === 1 ? "Falta 1 pieza de este modelo para precio de mayoreo" : `Faltan ${n} piezas de este modelo para precio de mayoreo`,
+    orderBlocked: (min: number) => `Para pedir al mayoreo, cada modelo necesita al menos ${min} piezas (puedes combinar tallas y colores).`,
     remove: "Quitar",
     decrease: (name: string) => `Quitar una pieza de ${name}`,
     increase: (name: string) => `Agregar una pieza de ${name}`,
@@ -347,12 +387,15 @@ export const es = {
     priceTbd: "Precio por confirmar",
     totalTbd: "más piezas con precio por confirmar",
     note: "Te confirmamos disponibilidad, envío y forma de pago por WhatsApp. Envío gratis en la CDMX desde $1,000.",
+    noteWholesale: "Precios de mayoreo por pieza. Te confirmamos disponibilidad, envío y forma de pago por WhatsApp.",
     order: "Pedir por WhatsApp",
     clear: "Vaciar bolsa",
+    clearWholesale: "Vaciar pedido",
     view: "Ver bolsa",
+    viewWholesale: "Ver pedido",
     buyNow: "Comprar ahora por WhatsApp",
     msgGreeting: "Hola, quiero hacer este pedido en Dubai Outfits:",
-    msgSize: "talla",
+    msgGreetingWholesale: "Hola, quiero hacer este pedido de mayoreo en Dubai Outfits:",
     msgClosing: "¿Me confirman disponibilidad y envío? Gracias.",
   },
 
@@ -378,11 +421,15 @@ export const en: Copy = {
     closeNotification: "Close notification",
     closeViewer: "Close viewer",
     cartLabel: (count: number) => `Shopping bag: ${count} ${count === 1 ? "item" : "items"}`,
+    cartLabelWholesale: (count: number) => `Wholesale order: ${count} ${count === 1 ? "piece" : "pieces"}`,
+    modeGroup: "Price type",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     mobileMenu: "Mobile menu",
     mainNav: "Main",
     filterBy: "Filter by category",
+    prevCategories: "Previous categories",
+    nextCategories: "More categories",
     colorGroup: "Color",
     sizeGroup: "Size",
     favorites: "Save to favorites",
@@ -402,6 +449,25 @@ export const en: Copy = {
 
   announcement: {
     text: "Free shipping in Mexico City on orders over $1,000",
+  },
+
+  sale: {
+    defaultTitle: "Flash sale",
+    endsIn: "Ends in",
+    offAria: (discount: number) => `${discount}% off`,
+    regularPrice: "Regular price",
+    msgPromo: (title: string, discount: number) => `Promotion: ${title} (-${discount}%)`,
+  },
+
+  mode: {
+    retail: "Retail",
+    wholesale: "Wholesale",
+    note: (min: number) => `Prices per piece · minimum ${min} pieces per style`,
+    perPiece: "/ piece",
+    perPieceSr: "per piece",
+    askPrice: "Wholesale price on WhatsApp",
+    priceTbd: "Wholesale price to be confirmed",
+    minimum: (min: number) => `Minimum ${min} pieces per style: you can mix sizes and colors.`,
   },
 
   nav: {
@@ -496,14 +562,10 @@ export const en: Copy = {
     titleLead: "Pieces everyone ",
     titleAccent: "wants to wear.",
     description: "Hand-embroidered florals, comfortable silhouettes, and colors chosen for every occasion.",
-    filters: {
-      Todas: "All",
-      kurti: "Indian Kurtis",
-      dresses: "Floral Dresses",
-      undergarments: "Undergarments",
-      nightwear: "Night Suits & Winter",
-    },
+    all: "All",
     pieces: (n: number) => (n === 1 ? "1 piece" : `${n} pieces`),
+    colors: (n: number) => (n === 1 ? "1 color" : `${n} colors`),
+    photoSoon: "Photo coming soon",
     currency: "pesos",
     quickView: "Quick view",
     quickViewAria: (name: string) => `Quick view of ${name}`,
@@ -523,12 +585,22 @@ export const en: Copy = {
     reset: "Reset",
     frameOf: (index: number, total: number) => `${index} / ${total}`,
     size: "Size",
+    color: "Color",
+    quantity: "Quantity",
+    decrease: "One piece less",
+    increase: "One piece more",
     addToBag: "Add to bag",
+    addPieces: (n: number) => (n === 1 ? "Add 1 piece to the order" : `Add ${n} pieces to the order`),
     adding: "Adding…",
     added: "Added!",
     shipping: "Free shipping in Mexico City over $1,000. 30-day returns.",
-    addedToast: (name: string, size?: string) =>
-      size ? `${name} (size ${size}) added to your bag` : `${name} added to your bag`,
+    buyNowMin: (min: number) => `To order straight on WhatsApp pick at least ${min} pieces, or add them to the order and mix sizes and colors.`,
+    /** `details` is bag.lineDetails(size, color); may be empty. */
+    addedToast: (name: string, details: string, qty: number, wholesale: boolean) => {
+      const piece = details ? `${name} (${details})` : name;
+      const where = wholesale ? "your wholesale order" : "your bag";
+      return qty > 1 ? `${qty} × ${piece} added to ${where}` : `${piece} added to ${where}`;
+    },
   },
 
   benefits: {
@@ -696,11 +768,22 @@ export const en: Copy = {
 
   bag: {
     title: "Your bag",
+    titleWholesale: "Your wholesale order",
     close: "Close bag",
+    closeWholesale: "Close wholesale order",
     empty: "Your bag is empty.",
+    emptyWholesale: "Your wholesale order is empty.",
     emptyHint: "Pick a piece and your size; it shows up here, ready to order on WhatsApp.",
+    emptyHintWholesale: (min: number) => `Pick styles, sizes and colors; minimum ${min} pieces per style for wholesale prices.`,
     emptyCta: "See the collection",
     size: "Size",
+    color: "Color",
+    /** "size M, color Maroon", for the order message and the confirmation; "" when neither. */
+    lineDetails: (size: string, color: string) =>
+      [size && `size ${size}`, color && `color ${color}`].filter(Boolean).join(", "),
+    missing: (n: number) =>
+      n === 1 ? "1 more piece of this style for wholesale prices" : `${n} more pieces of this style for wholesale prices`,
+    orderBlocked: (min: number) => `To order wholesale, each style needs at least ${min} pieces (you can mix sizes and colors).`,
     remove: "Remove",
     decrease: (name: string) => `Remove one ${name}`,
     increase: (name: string) => `Add one more ${name}`,
@@ -708,12 +791,15 @@ export const en: Copy = {
     priceTbd: "Price to be confirmed",
     totalTbd: "plus pieces with price to be confirmed",
     note: "We'll confirm availability, shipping and payment on WhatsApp. Free shipping in Mexico City over $1,000.",
+    noteWholesale: "Wholesale prices per piece. We'll confirm availability, shipping and payment on WhatsApp.",
     order: "Order on WhatsApp",
     clear: "Empty bag",
+    clearWholesale: "Empty order",
     view: "View bag",
+    viewWholesale: "View order",
     buyNow: "Buy now on WhatsApp",
     msgGreeting: "Hi, I'd like to place this order with Dubai Outfits:",
-    msgSize: "size",
+    msgGreetingWholesale: "Hi, I'd like to place this wholesale order with Dubai Outfits:",
     msgClosing: "Could you confirm availability and shipping? Thank you.",
   },
 

@@ -1,10 +1,22 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { products as builtInProducts } from "../data/content";
-import { sanitizeProducts, type Product } from "../lib/catalog";
+import {
+  cloneCategories,
+  DEFAULT_CATEGORIES,
+  sanitizeCatalogData,
+  type CatalogData,
+  type CategoryDef,
+  type Product,
+  type Sale,
+} from "../lib/catalog";
 
 type CatalogContextValue = {
   /** The products to sell: the saved catalogue, the built-in list, or (when the API fails) the last list seen. */
   products: Product[];
+  /** The owner's collections, in shop order (the category tiles). Built-in: DEFAULT_CATEGORIES. */
+  categories: CategoryDef[];
+  /** The flash sale as saved (it may be switched off or over: check with saleIsLive, or use PricingContext). */
+  sale: Sale | null;
   /** False until we have a list to show (at most ~4 s). */
   ready: boolean;
   /**
@@ -20,19 +32,31 @@ const CatalogContext = createContext<CatalogContextValue | null>(null);
 const TIMEOUT_MS = 4000;
 /** Stop waiting for the API altogether after this long. */
 const GIVE_UP_MS = 20000;
-/** The last catalogue the API returned, for visits when it cannot be reached. */
-const CACHE_KEY = "dubai-outfits-catalog";
+/** The last catalogue the API returned ({products, categories, sale}), for visits when it cannot be reached. */
+const CACHE_KEY = "dubai-outfits-catalog-v2";
+/** The cache before categories and the sale existed (products only). Removed, never read. */
+const OLD_CACHE_KEY = "dubai-outfits-catalog";
+
+/** What the shop sells when nothing is saved yet. One object, so it never changes identity. */
+const BUILT_IN: CatalogData = {
+  products: builtInProducts,
+  categories: cloneCategories(DEFAULT_CATEGORIES),
+  sale: null,
+};
 
 type FetchResult =
-  | { status: "saved"; products: Product[] }
+  | { status: "saved"; catalog: CatalogData }
   | { status: "none" } // 200 with products: null — nothing saved yet, the built-in list is the real one
   | { status: "failed" }; // timeout, network, 503, not JSON, invalid data
 
-function readCachedCatalog(): Product[] | null {
+function readCachedCatalog(): CatalogData | null {
   try {
     const raw = window.localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const result = sanitizeProducts(JSON.parse(raw));
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { products, categories, sale } = parsed as { products?: unknown; categories?: unknown; sale?: unknown };
+    const result = sanitizeCatalogData({ products, categories, sale });
     return result.ok ? result.value : null;
   } catch {
     return null;
@@ -41,7 +65,8 @@ function readCachedCatalog(): Product[] | null {
 
 function rememberCatalog(result: FetchResult) {
   try {
-    if (result.status === "saved") window.localStorage.setItem(CACHE_KEY, JSON.stringify(result.products));
+    window.localStorage.removeItem(OLD_CACHE_KEY);
+    if (result.status === "saved") window.localStorage.setItem(CACHE_KEY, JSON.stringify(result.catalog));
     else if (result.status === "none") window.localStorage.removeItem(CACHE_KEY);
   } catch {
     // Storage unavailable (private mode) or full: the cache is only a nicety.
@@ -49,7 +74,7 @@ function rememberCatalog(result: FetchResult) {
 }
 
 /** What to show when the API did not answer: the last good catalogue, else the built-in list. */
-const fallbackProducts = (): Product[] => readCachedCatalog() ?? builtInProducts;
+const fallbackCatalog = (): CatalogData => readCachedCatalog() ?? BUILT_IN;
 
 /**
  * Ask the API for the saved catalogue. Never rejects.
@@ -60,17 +85,18 @@ const fallbackProducts = (): Product[] => readCachedCatalog() ?? builtInProducts
 async function fetchCatalog(signal: AbortSignal): Promise<FetchResult> {
   try {
     const response = await fetch("/api/products", { signal });
-    // A static host without the API answers with index.html or a 404; a 503 means Blob could not be read.
+    // A static host without the API answers with index.html or a 404; a 503 means storage could not be read.
     const type = response.headers.get("content-type") ?? "";
     if (!response.ok || !type.includes("application/json")) return { status: "failed" };
 
     const body: unknown = await response.json();
     if (typeof body !== "object" || body === null || !("products" in body)) return { status: "failed" };
-    const saved = (body as { products: unknown }).products;
-    if (saved === null) return { status: "none" };
+    const { products, categories, sale } = body as { products: unknown; categories?: unknown; sale?: unknown };
+    if (products === null) return { status: "none" };
 
-    const result = sanitizeProducts(saved);
-    return result.ok ? { status: "saved", products: result.value } : { status: "failed" };
+    // A catalogue saved before categories existed comes without them: sanitizeCatalogData uses the defaults.
+    const result = sanitizeCatalogData({ products, categories, sale });
+    return result.ok ? { status: "saved", catalog: result.value } : { status: "failed" };
   } catch {
     // Offline, aborted, or not JSON.
     return { status: "failed" };
@@ -94,20 +120,20 @@ function loadCatalog(): Promise<FetchResult> {
 }
 
 function toValue(result: FetchResult): CatalogContextValue {
-  if (result.status === "saved") return { products: result.products, ready: true, verified: true };
-  if (result.status === "none") return { products: builtInProducts, ready: true, verified: true };
-  return { products: fallbackProducts(), ready: true, verified: false };
+  if (result.status === "saved") return { ...result.catalog, ready: true, verified: true };
+  if (result.status === "none") return { ...BUILT_IN, ready: true, verified: true };
+  return { ...fallbackCatalog(), ready: true, verified: false };
 }
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [value, setValue] = useState<CatalogContextValue>({ products: builtInProducts, ready: false, verified: false });
+  const [value, setValue] = useState<CatalogContextValue>({ ...BUILT_IN, ready: false, verified: false });
 
   useEffect(() => {
     let active = true;
     let answered = false;
     // Slow API: show a fallback so the page is usable, but keep listening for the real answer.
     const timer = window.setTimeout(() => {
-      if (active && !answered) setValue({ products: fallbackProducts(), ready: true, verified: false });
+      if (active && !answered) setValue({ ...fallbackCatalog(), ready: true, verified: false });
     }, TIMEOUT_MS);
     void loadCatalog().then((result) => {
       answered = true;

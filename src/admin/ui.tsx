@@ -1,5 +1,6 @@
-import { LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useAdminI18n } from "./i18n";
 
 /** Shared class names so every button and field in the panel looks and behaves the same. */
 const buttonBase =
@@ -49,5 +50,54 @@ export function PanelMark({ label }: { label: string }) {
     <span className="rounded-full bg-tint px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-deep">
       {label}
     </span>
+  );
+}
+
+/** A field's error message, linked from the field with aria-describedby. */
+export function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className={field.error}>
+      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+/** Phones: the section's main buttons stay within thumb reach at the bottom of the screen. */
+export function PhoneBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line/80 bg-paper/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:hidden">
+      <div className="flex gap-2.5">{children}</div>
+    </div>
+  );
+}
+
+/** While the catalogue loads (list-shaped placeholders), or when loading failed (with a retry button). */
+export function LoadState({ status, onRetry }: { status: "loading" | "error"; onRetry: () => void }) {
+  const { t } = useAdminI18n();
+  if (status === "error") {
+    return (
+      <div className="rounded-3xl border border-line bg-white p-6 text-center">
+        <p className="text-[15px] text-ink">{t.list.loadError}</p>
+        <button type="button" onClick={onRetry} className={`${btn.secondary} mt-4`}>
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          {t.list.retry}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <ul className="space-y-3" aria-busy="true" aria-label={t.loading}>
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex gap-4 rounded-3xl border border-line bg-white p-3">
+          <div className="aspect-[3/4] w-24 animate-pulse rounded-2xl bg-tint" />
+          <div className="flex-1 space-y-3 pt-2">
+            <div className="h-5 w-2/3 animate-pulse rounded-full bg-tint" />
+            <div className="h-4 w-1/3 animate-pulse rounded-full bg-tint" />
+            <div className="h-4 w-1/2 animate-pulse rounded-full bg-tint" />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

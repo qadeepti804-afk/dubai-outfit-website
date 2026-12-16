@@ -4,7 +4,7 @@ import type { Localized } from "../i18n/types";
 /* ───────────────────────── Types ───────────────────────── */
 
 export type { Category, Product, ProductCategory } from "../lib/catalog";
-import { PRODUCT_CATEGORIES, type Category, type Product } from "../lib/catalog";
+import type { Product } from "../lib/catalog";
 
 export type Testimonial = {
   id: string;
@@ -30,9 +30,6 @@ export function whatsappFor(message: string) {
   return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/** Orden canónico de categorías; el índice enlaza con copy.products.filters. */
-export const categories: Category[] = ["Todas", ...PRODUCT_CATEGORIES];
-
 /* ───────────────────────── Imagery (Pexels, hotlinked) ───────────────────────── */
 
 const photo = (id: number, w: number, h: number) =>
@@ -56,7 +53,9 @@ export const products: Product[] = [
     name: { es: "Kurti Real Carmesí y Dorado", en: "Royal Crimson & Gold Kurti" },
     category: "kurti",
     price: 680,
+    wholesalePrice: 480,
     sizes: ["M", "L", "XL"],
+    colors: ["Rojo sangre", "Marrón", "Rojo chile"],
     badge: { es: "Nuevo", en: "New" },
     image: productImage("10-kurti-carmesi-dorado", ""),
     imageAlt: {
@@ -74,7 +73,9 @@ export const products: Product[] = [
     name: { es: "Túnica Marfil Bordada con Encaje", en: "Ivory Embroidered Lace-Hem Tunic" },
     category: "kurti",
     price: 720,
+    wholesalePrice: 510,
     sizes: ["M", "L", "XL"],
+    colors: ["Blanco marfil"],
     badge: { es: "Nuevo", en: "New" },
     image: productImage("11-tunica-marfil-encaje", ""),
     imageAlt: {
@@ -172,7 +173,9 @@ export const products: Product[] = [
     name: { es: "Vestido Fruncido Herencia", en: "Heritage Smocked Puff-Sleeve Dress" },
     category: "dresses",
     price: 650,
+    wholesalePrice: 460,
     sizes: ["M", "L", "XL"],
+    colors: ["Negro / Carmesí", "Marrón"],
     image: productImage("12-vestido-herencia", ""),
     imageAlt: {
       es: "Vestido negro con estampado dorado y franja carmesí, mangas bombachas, en maniquí",
@@ -189,7 +192,9 @@ export const products: Product[] = [
     name: { es: "Vestido Botánico Solar", en: "Sunlit Botanical Flutter Dress" },
     category: "dresses",
     price: 620,
+    wholesalePrice: 440,
     sizes: ["M", "L", "XL"],
+    colors: ["Beige naranja", "Crema"],
     image: productImage("13-vestido-botanico-solar", ""),
     imageAlt: {
       es: "Vestido crema con estampado floral ámbar y rosa, en maniquí",
@@ -206,7 +211,9 @@ export const products: Product[] = [
     name: { es: "Vestido Botánico Cobalto y Rosa", en: "Cobalt & Rose Botanical Dress" },
     category: "dresses",
     price: 620,
+    wholesalePrice: 440,
     sizes: ["M", "L", "XL"],
+    colors: ["Cobalto / Rosa"],
     image: productImage("14-vestido-cobalto-rosa", ""),
     imageAlt: {
       es: "Vestido blanco con flores azul cobalto y rosa, en maniquí",
@@ -223,7 +230,9 @@ export const products: Product[] = [
     name: { es: "Vestido Botánico Índigo Nocturno", en: "Midnight Indigo Botanical Dress" },
     category: "dresses",
     price: 620,
+    wholesalePrice: 440,
     sizes: ["M", "L", "XL"],
+    colors: ["Marino / Azul cielo"],
     image: productImage("15-vestido-indigo", ""),
     imageAlt: {
       es: "Vestido blanco con hojas índigo y flores azul cielo, en maniquí",
@@ -240,7 +249,9 @@ export const products: Product[] = [
     name: { es: "Vestido Botánico Jardín Esmeralda", en: "Emerald Garden Botanical Dress" },
     category: "dresses",
     price: 620,
+    wholesalePrice: 440,
     sizes: ["M", "L", "XL"],
+    colors: ["Verde bosque"],
     image: productImage("16-vestido-esmeralda", ""),
     imageAlt: {
       es: "Vestido crema con hojas verde esmeralda, en maniquí",
@@ -257,7 +268,9 @@ export const products: Product[] = [
     name: { es: "Brasier de Algodón con Relleno Suave", en: "Everyday Cotton Foam Bra" },
     category: "undergarments",
     price: 240,
+    wholesalePrice: 165,
     sizes: ["M", "L", "XL"],
+    colors: ["Beige", "Rosa palo", "Vino"],
     image: productImage("17-brasier-algodon", ""),
     imageAlt: {
       es: "Tres brasieres de algodón en beige, rosa y vino",
@@ -274,7 +287,9 @@ export const products: Product[] = [
     name: { es: "Pijama a Rayas y Chal de Invierno", en: "Striped Night Suit & Winter Stole" },
     category: "nightwear",
     price: 540,
+    wholesalePrice: 380,
     sizes: ["M", "L", "XL"],
+    colors: ["Rayas rosa", "Beige crema"],
     image: productImage("18-pijama-chal-invierno", ""),
     imageAlt: {
       es: "Pijama rosa a rayas doblada junto a un chal tejido color crema",

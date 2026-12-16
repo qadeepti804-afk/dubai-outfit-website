@@ -2,7 +2,8 @@
  * Catalog and photo storage in R2 (ported from api/_lib/store.ts, which used Vercel Blob).
  *
  * Layout in the bucket:
- *   catalog/products.json        the saved catalog
+ *   catalog/products.json        the saved catalog: {version: 2, updatedAt, products, categories, sale}
+ *                                (version 1, before 2026-12-16, held only products; it still reads fine)
  *   products/<random>.<ext>      product photos, served by this Worker at /media/products/<random>.<ext>
  *
  * R2 reads are strongly consistent, so the admin always sees the latest save with a plain get().
@@ -10,7 +11,7 @@
  * overwrite each other.
  * Local development (cf dev) uses a simulated bucket on disk, so tests never touch the live shop.
  */
-import { sanitizeProducts, type Catalog, type Product } from "../src/lib/catalog";
+import { sanitizeCatalogData, type Catalog, type CatalogData, type Product } from "../src/lib/catalog";
 
 export const CATALOG_KEY = "catalog/products.json";
 export const PHOTOS_PREFIX = "products/";
@@ -20,14 +21,19 @@ export const MEDIA_PATH = "/media/";
 /** Uploaded photos that no saved catalog ever used are deleted only after this long. */
 const UNSAVED_UPLOAD_GRACE_MS = 6 * 60 * 60 * 1000;
 
-export type StoredCatalog = { products: Product[]; updatedAt: string; etag: string };
+export type StoredCatalog = CatalogData & { updatedAt: string; etag: string };
 
-function parseCatalog(text: string): { products: Product[]; updatedAt: string } {
-  const data = JSON.parse(text) as Partial<Catalog>;
-  const products = sanitizeProducts(data.products);
-  if (!products.ok) throw new Error(`stored catalog is invalid: ${products.error}`);
+/** The stored JSON as it may be found: version 1 has no categories and no sale. */
+type StoredJson = { version?: unknown; updatedAt?: unknown; products?: unknown; categories?: unknown; sale?: unknown };
+
+function parseCatalog(text: string): CatalogData & { updatedAt: string } {
+  const data = JSON.parse(text) as StoredJson;
+  // A version-1 object reads as DEFAULT_CATEGORIES and no sale (sanitizeCatalogData fills them in), so
+  // the shop looks the same until the owner's next save writes version 2.
+  const catalog = sanitizeCatalogData({ products: data.products, categories: data.categories, sale: data.sale });
+  if (!catalog.ok) throw new Error(`stored catalog is invalid: ${catalog.error}`);
   if (typeof data.updatedAt !== "string") throw new Error("stored catalog has no updatedAt");
-  return { products: products.value, updatedAt: data.updatedAt };
+  return { ...catalog.value, updatedAt: data.updatedAt };
 }
 
 /** The latest saved catalog, or null when nothing has been saved yet. */
@@ -41,11 +47,12 @@ export async function readCatalog(bucket: R2Bucket): Promise<StoredCatalog | nul
  * Save the catalog unless someone saved since `current` was read (null = nothing was stored).
  * Returns null when another save got there first.
  */
-export async function writeCatalog(bucket: R2Bucket, products: Product[], current: StoredCatalog | null): Promise<StoredCatalog | null> {
+export async function writeCatalog(bucket: R2Bucket, data: CatalogData, current: StoredCatalog | null): Promise<StoredCatalog | null> {
   let updatedAt = new Date().toISOString();
   // updatedAt identifies a version for the 409 check, so it must change on every save.
   if (current && updatedAt <= current.updatedAt) updatedAt = new Date(Date.parse(current.updatedAt) + 1).toISOString();
-  const catalog: Catalog = { version: 1, updatedAt, products };
+  const { products, categories, sale } = data;
+  const catalog: Catalog = { version: 2, updatedAt, products, categories, sale };
   const options: R2PutOptions = { httpMetadata: { contentType: "application/json; charset=utf-8" } };
 
   if (current) {
@@ -55,10 +62,10 @@ export async function writeCatalog(bucket: R2Bucket, products: Product[], curren
   }
   const result = await bucket.put(CATALOG_KEY, JSON.stringify(catalog), options);
   if (!result) return null; // the ETag no longer matched: another save won
-  return { products, updatedAt, etag: result.etag };
+  return { products, categories, sale, updatedAt, etag: result.etag };
 }
 
-/** The bucket key for a product image that lives in this bucket, or null for any other image. */
+/** The bucket key for a product image that lives in this bucket, or null for any other image (or "" = no photo). */
 function photoKeyFromImage(image: string): string | null {
   if (!image.startsWith(`${MEDIA_PATH}${PHOTOS_PREFIX}`)) return null;
   const key = decodeURIComponent(image.slice(MEDIA_PATH.length).split(/[?#]/)[0]);
@@ -83,14 +90,14 @@ export async function findMissingPhotos(bucket: R2Bucket, products: Product[], c
   const known = usedPhotos(current?.products ?? []);
   const toCheck: { id: string; key: string }[] = [];
   for (const product of products) {
-    if (product.image.startsWith(MEDIA_PATH)) {
-      const key = photoKeyFromImage(product.image);
-      if (!key) {
-        toCheck.push({ id: product.id, key: "" }); // a /media/ path that can never exist
-        continue;
-      }
-      if (!known.has(key)) toCheck.push({ id: product.id, key });
+    // No photo yet (image "", e.g. pasted in bulk), a bundled /assets/ photo or an https URL: nothing to check.
+    if (!product.image.startsWith(MEDIA_PATH)) continue;
+    const key = photoKeyFromImage(product.image);
+    if (!key) {
+      toCheck.push({ id: product.id, key: "" }); // a /media/ path that can never exist
+      continue;
     }
+    if (!known.has(key)) toCheck.push({ id: product.id, key });
   }
   const missing = await Promise.all(toCheck.map(async ({ id, key }) => (key && (await bucket.head(key)) ? null : id)));
   return missing.filter((id): id is string => id !== null);

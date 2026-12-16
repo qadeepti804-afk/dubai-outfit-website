@@ -110,7 +110,9 @@ export async function writeCatalog(products: Product[], current: StoredCatalog |
   let updatedAt = new Date().toISOString();
   // updatedAt identifies a version for the 409 check, so it must change on every save.
   if (current && updatedAt <= current.updatedAt) updatedAt = new Date(Date.parse(current.updatedAt) + 1).toISOString();
-  const catalog: Catalog = { version: 1, updatedAt, products };
+  // Legacy Vercel code (the shop now runs on the Cloudflare Worker in worker/): it still writes the
+  // version-1 format (products only), which the Worker reads fine.
+  const catalog = { version: 1 as const, updatedAt, products };
   const body = JSON.stringify(catalog);
   const common = {
     access: "public" as const,

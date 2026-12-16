@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { usePricing } from "../context/PricingContext";
 import { useI18n } from "../i18n/context";
 
 /** Confirmation shown after adding a product to the bag, with a shortcut to open the bag. */
 export default function Toast() {
   const { toast, dismissToast, openBag } = useCart();
+  const { mode } = usePricing();
   const { t } = useI18n();
 
   return (
@@ -31,7 +33,7 @@ export default function Toast() {
               onClick={openBag}
               className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-tint"
             >
-              {t.bag.view}
+              {mode === "wholesale" ? t.bag.viewWholesale : t.bag.view}
             </button>
             <button
               type="button"

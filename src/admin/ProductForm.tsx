@@ -1,12 +1,24 @@
-import { Camera, CircleAlert, ImagePlus, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Camera, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { productPhoto } from "../data/images";
-import { CATEGORY_SIZES, LIMITS, makeProductId, offeredSizes, PRODUCT_CATEGORIES, SIZE_OPTIONS, type Product, type ProductCategory } from "../lib/catalog";
+import {
+  findCategory,
+  LIMITS,
+  makeProductId,
+  normalizeName,
+  offeredSizes,
+  SIZE_OPTIONS,
+  sizeRuleFor,
+  type CategoryDef,
+  type Product,
+  type ProductCategory,
+} from "../lib/catalog";
 import { uploadPhoto } from "./api";
 import { BADGE_PRESETS } from "./copy";
+import { localText, parsePrice, randomSuffix } from "./helpers";
 import { useAdminI18n } from "./i18n";
 import { PhotoError, preparePhoto } from "./image";
-import { btn, chip, field, Spinner } from "./ui";
+import { btn, chip, field, FieldError, Spinner } from "./ui";
 
 /**
  * ok: saved (the panel closes the form). conflict: someone saved elsewhere first; the panel has decided
@@ -19,8 +31,10 @@ type Draft = {
   nameEs: string;
   nameEn: string;
   price: string;
+  wholesale: string;
   category: ProductCategory;
   sizes: string[];
+  colors: string[];
   /** "" = none, "0".."3" = BADGE_PRESETS index, "keep" = the product's own custom label. */
   badge: string;
   descriptionEs: string;
@@ -29,13 +43,19 @@ type Draft = {
   altEn: string;
 };
 
-type Errors = Partial<Record<"photo" | "nameEs" | "price" | "sizes", string>>;
+type FieldKey = "photo" | "nameEs" | "price" | "wholesale" | "category" | "sizes" | "colors";
+type Errors = Partial<Record<FieldKey, string>>;
+
+/** Order of the fields on screen: the first one with a problem gets the focus. */
+const FIELD_ORDER: readonly FieldKey[] = ["photo", "nameEs", "price", "wholesale", "category", "sizes", "colors"];
 
 type Phase = { kind: "idle" } | { kind: "uploading"; pct: number } | { kind: "saving" };
 
 type Props = {
   /** null = new product. */
   product: Product | null;
+  /** The catalogue's categories, in shop order (kept up to date while the form is open). */
+  categories: CategoryDef[];
   titleId: string;
   /** Ids in the latest list, for new ids. Read at save time. */
   getExistingIds: () => string[];
@@ -50,14 +70,16 @@ type Props = {
 /** English value worth showing in the form: hidden when it only repeats the Spanish fallback. */
 const ownEnglish = (es: string, en: string) => (en && en !== es ? en : "");
 
-function initialDraft(product: Product | null): Draft {
+function initialDraft(product: Product | null, categories: readonly CategoryDef[]): Draft {
   if (!product) {
     return {
       nameEs: "",
       nameEn: "",
       price: "",
-      category: "kurti",
+      wholesale: "",
+      category: categories[0]?.id ?? "",
       sizes: [],
+      colors: [],
       badge: "",
       descriptionEs: "",
       descriptionEn: "",
@@ -70,9 +92,11 @@ function initialDraft(product: Product | null): Draft {
     nameEs: product.name.es,
     nameEn: ownEnglish(product.name.es, product.name.en),
     price: product.price !== undefined ? String(product.price) : "",
+    wholesale: product.wholesalePrice !== undefined ? String(product.wholesalePrice) : "",
     category: product.category,
     // Older data without sizes: the shop offers the default sizes, so the form starts with exactly those.
-    sizes: offeredSizes(product),
+    sizes: offeredSizes(product, categories),
+    colors: [...(product.colors ?? [])],
     badge: !product.badge ? "" : presetIndex >= 0 ? String(presetIndex) : "keep",
     descriptionEs: product.description.es,
     descriptionEn: ownEnglish(product.description.es, product.description.en),
@@ -81,26 +105,9 @@ function initialDraft(product: Product | null): Draft {
   };
 }
 
-/** "450", "$1,250", "1.250,50" style input → number; undefined when empty; NaN when invalid. */
-function parsePrice(raw: string): number | undefined {
-  let value = raw.replace(/[\s$]/g, "").replace(/mxn/i, "");
-  if (!value) return undefined;
-  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(value)) value = value.replace(/,/g, "");
-  else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(value)) value = value.replace(/\./g, "").replace(",", ".");
-  else value = value.replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return Number.NaN;
-  const price = Number(value);
-  return price > 0 && price <= LIMITS.maxPrice ? price : Number.NaN;
-}
-
-function randomSuffix(): string {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => (b % 36).toString(36)).join("");
-}
-
 export function ProductForm({
   product,
+  categories,
   titleId,
   getExistingIds,
   onSave,
@@ -112,21 +119,34 @@ export function ProductForm({
   const { t, lang } = useAdminI18n();
   const uid = useId();
   const isNew = product === null;
-  const initial = useMemo(() => initialDraft(product), [product]);
+  // The categories as the form opened: a later change elsewhere must not reset what the owner typed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const initial = useMemo(() => initialDraft(product, categories), [product]);
 
   const [draft, setDraft] = useState<Draft>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [photo, setPhoto] = useState<{ blob: Blob; preview: string } | null>(null);
   const [preparing, setPreparing] = useState(false);
-  /** The server reported that the product's saved photo no longer exists: a new one is required. */
+  /** The server reported that the product's saved photo no longer exists: choose a new one or save without. */
   const [imageGone, setImageGone] = useState(false);
+  /** The owner tapped "Remove photo": the product is saved without one (the shop shows "photo coming soon"). */
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  /** The colour being typed, before it becomes a chip. */
+  const [colorInput, setColorInput] = useState("");
+  const colorInputRef = useRef<HTMLInputElement>(null);
   /** URL of the new photo once uploaded, so a retried save does not upload it twice. */
   const uploadedUrl = useRef<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const busy = phase.kind !== "idle";
-  const dirty = photo !== null || JSON.stringify(draft) !== JSON.stringify(initial);
+  const hadPhoto = Boolean(product && productPhoto(product));
+  const dirty =
+    photo !== null ||
+    (photoRemoved && hadPhoto) ||
+    colorInput.trim() !== "" ||
+    JSON.stringify(draft) !== JSON.stringify(initial);
+  const rule = sizeRuleFor(categories, draft.category);
 
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   useEffect(() => onBusyChange(busy || preparing), [busy, preparing, onBusyChange]);
@@ -140,7 +160,46 @@ export function ProductForm({
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
-    if (key === "nameEs" || key === "price" || key === "sizes") setErrors((e) => ({ ...e, [key]: undefined }));
+    if (key === "nameEs" || key === "price" || key === "wholesale" || key === "sizes" || key === "colors") {
+      setErrors((e) => ({ ...e, [key]: undefined }));
+    }
+    if (key === "category") setErrors((e) => ({ ...e, category: undefined, sizes: undefined }));
+  };
+
+  /** Why typed colours were not added. A repeat only informs; one too long or past the limit also blocks a save. */
+  const colorProblem = (merged: MergedColors, withDuplicate: boolean): string | undefined =>
+    merged.tooLong.length > 0
+      ? t.form.colorLong(LIMITS.color)
+      : merged.overLimit
+        ? t.form.colorLimit(LIMITS.maxColors)
+        : withDuplicate && merged.duplicate
+          ? t.form.colorDuplicate
+          : undefined;
+
+  /**
+   * Adds what is typed in the colour box as chips; the reason is shown when something is refused. A colour
+   * that is too long stays in the box to be shortened (never cut and saved half-written); `rest` is what was
+   * typed after the last comma, still being written.
+   */
+  const addColors = (raw: string, rest = "") => {
+    const merged = mergeColors(draft.colors, raw);
+    setDraft((d) => ({ ...d, colors: merged.list }));
+    setColorInput([...merged.tooLong, rest].filter(Boolean).join(", "));
+    setErrors((e) => ({ ...e, colors: colorProblem(merged, true) }));
+    return merged;
+  };
+
+  const onColorKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter would submit the whole form; here it adds the colour instead.
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      addColors(colorInput);
+    }
+  };
+
+  const removeColor = (color: string) => {
+    set("colors", draft.colors.filter((c) => c !== color));
+    colorInputRef.current?.focus();
   };
 
   const onPickPhoto = async (file: File | undefined) => {
@@ -151,6 +210,7 @@ export function ProductForm({
       const prepared = await preparePhoto(file);
       uploadedUrl.current = null;
       setPhoto({ blob: prepared.blob, preview: URL.createObjectURL(prepared.blob) });
+      setPhotoRemoved(false);
     } catch (err) {
       setErrors((e) => ({
         ...e,
@@ -161,13 +221,25 @@ export function ProductForm({
     }
   };
 
-  const validate = (): Errors => {
+  const removePhoto = () => {
+    setPhoto(null);
+    uploadedUrl.current = null;
+    setPhotoRemoved(true);
+    setErrors((e) => ({ ...e, photo: undefined }));
+  };
+
+  /** The photo is optional, so only text fields, the category, the sizes and the colours can block a save. */
+  const validate = (colorsError: string | undefined): Errors => {
     const next: Errors = {};
-    if (!photo && (imageGone || !product?.image)) next.photo = imageGone ? t.form.photoMissing : t.form.photoRequired;
     if (!draft.nameEs.trim()) next.nameEs = t.form.nameRequired;
     const price = parsePrice(draft.price);
     if (price !== undefined && Number.isNaN(price)) next.price = t.form.priceInvalid;
-    if (CATEGORY_SIZES[draft.category] === "required" && draft.sizes.length === 0) next.sizes = t.form.sizesRequired;
+    const wholesale = parsePrice(draft.wholesale);
+    if (wholesale !== undefined && Number.isNaN(wholesale)) next.wholesale = t.form.wholesaleInvalid;
+    // The category may have been deleted on another phone while this form was open.
+    if (!findCategory(categories, draft.category)) next.category = t.form.categoryMissing;
+    else if (rule === "required" && draft.sizes.length === 0) next.sizes = t.form.sizesRequired;
+    if (colorsError) next.colors = colorsError;
     return next;
   };
 
@@ -175,15 +247,21 @@ export function ProductForm({
     event.preventDefault();
     if (busy || preparing) return;
 
-    const found = validate();
+    // A colour still in the box (typed but not added) is saved too rather than silently lost; a repeated one is
+    // simply dropped, but one too long or past the limit stops the save so the owner sees it was not added.
+    const merged: MergedColors = colorInput.trim()
+      ? addColors(colorInput)
+      : { list: draft.colors, duplicate: false, overLimit: false, tooLong: [] };
+    const colors = merged.list;
+    const found = validate(colorProblem(merged, false));
     setErrors(found);
-    const firstInvalid = (["photo", "nameEs", "price", "sizes"] as const).find((key) => found[key]);
+    const firstInvalid = FIELD_ORDER.find((key) => found[key]);
     if (firstInvalid) {
       formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${uid}-${firstInvalid}`)}`)?.focus();
       return;
     }
 
-    let image = product?.image ?? "";
+    let image = imageGone || photoRemoved ? "" : (product?.image ?? "");
     if (photo) {
       if (!uploadedUrl.current) {
         setPhase({ kind: "uploading", pct: 0 });
@@ -205,6 +283,7 @@ export function ProductForm({
     const altEs = draft.altEs.trim() || nameEs;
     const descriptionEs = draft.descriptionEs.trim();
     const price = parsePrice(draft.price);
+    const wholesale = parsePrice(draft.wholesale);
 
     const next: Product = {
       id: product?.id ?? makeProductId(nameEs, getExistingIds(), randomSuffix),
@@ -215,11 +294,13 @@ export function ProductForm({
       description: { es: descriptionEs, en: draft.descriptionEn.trim() || descriptionEs },
     };
     if (price !== undefined) next.price = price;
-    next.sizes = CATEGORY_SIZES[draft.category] === "none" ? [] : SIZE_OPTIONS.filter((s) => draft.sizes.includes(s));
+    if (wholesale !== undefined) next.wholesalePrice = wholesale;
+    next.sizes = rule === "none" ? [] : SIZE_OPTIONS.filter((s) => draft.sizes.includes(s));
+    if (colors.length > 0) next.colors = [...colors];
     if (draft.badge === "keep" && product?.badge) next.badge = { ...product.badge };
     else if (draft.badge !== "") next.badge = { ...BADGE_PRESETS[Number(draft.badge)] };
-    // A built-in product keeps its bundled photo key and reviews unless the photo is replaced.
-    if (product?.imageKey && !photo && !imageGone) next.imageKey = product.imageKey;
+    // A built-in product keeps its bundled photo key and reviews unless the photo is replaced or removed.
+    if (product?.imageKey && !photo && !imageGone && !photoRemoved) next.imageKey = product.imageKey;
     if (product?.rating !== undefined && product.reviews !== undefined) {
       next.rating = product.rating;
       next.reviews = product.reviews;
@@ -240,10 +321,10 @@ export function ProductForm({
     if (outcome !== "ok") setPhase({ kind: "idle" });
   };
 
-  const previewSrc = photo?.preview ?? (product && !imageGone ? productPhoto(product) : null);
+  const previewSrc = photo?.preview ?? ((product && !imageGone && !photoRemoved && productPhoto(product)) || null);
   // Open at first only when the product already has its own English texts (never toggled by typing).
   const englishOpen = Boolean(initial.nameEn || initial.descriptionEn || initial.altEn);
-  const hasErrors = Boolean(errors.photo || errors.nameEs || errors.price || errors.sizes);
+  const hasErrors = FIELD_ORDER.some((key) => errors[key]);
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex h-full min-h-0 flex-col">
@@ -263,7 +344,7 @@ export function ProductForm({
           {/* Photo */}
           <div>
             <p className={field.label} id={`${uid}-photo-label`}>
-              {t.form.photo} <span className="font-normal text-muted">· {t.form.required}</span>
+              {t.form.photo} <span className="font-normal text-muted">· {t.form.optional}</span>
             </p>
             <div className="flex items-start gap-4">
               <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-2xl border border-line bg-tint sm:w-32">
@@ -304,9 +385,15 @@ export function ProductForm({
                   {previewSrc ? t.form.photoChange : t.form.photoPick}
                 </label>
                 <p id={`${uid}-photo-hint`} className={field.hint} aria-live="polite">
-                  {preparing ? t.form.photoPreparing : t.form.photoHint}
+                  {preparing ? t.form.photoPreparing : `${t.form.photoHint} ${t.form.photoNoneHint}`}
                 </p>
                 {errors.photo && <FieldError id={`${uid}-photo-error`}>{errors.photo}</FieldError>}
+                {previewSrc && !preparing && (
+                  <button type="button" onClick={removePhoto} className={`${btn.ghost} -ml-3 mt-1 min-h-11 px-3 text-sm text-brand-deep`}>
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    {t.form.photoRemove}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -363,50 +450,157 @@ export function ProductForm({
             {errors.price && <FieldError id={`${uid}-price-error`}>{errors.price}</FieldError>}
           </div>
 
-          {/* Category */}
-          <ChipGroup legend={t.form.category}>
-            {PRODUCT_CATEGORIES.map((category) => (
-              <label key={category} className={chip}>
+          {/* Wholesale price (per piece; the shop's wholesale mode shows it) */}
+          <div>
+            <label htmlFor={`${uid}-wholesale`} className={field.label}>
+              {t.form.wholesale} <span className="font-normal text-muted">· {t.form.optional}</span>
+            </label>
+            <div className="relative max-w-[14rem]">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-bold text-muted" aria-hidden="true">
+                $
+              </span>
+              <input
+                id={`${uid}-wholesale`}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                value={draft.wholesale}
+                maxLength={12}
+                placeholder="380"
+                onChange={(e) => set("wholesale", e.target.value)}
+                aria-invalid={errors.wholesale ? true : undefined}
+                aria-describedby={`${uid}-wholesale-hint${errors.wholesale ? ` ${uid}-wholesale-error` : ""}`}
+                className={`${field.input} pl-8 pr-16`}
+              />
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted" aria-hidden="true">
+                MXN
+              </span>
+            </div>
+            <p id={`${uid}-wholesale-hint`} className={field.hint}>
+              {t.form.wholesaleHint}
+            </p>
+            {errors.wholesale && <FieldError id={`${uid}-wholesale-error`}>{errors.wholesale}</FieldError>}
+          </div>
+
+          {/* Category (the owner's own list, in shop order) */}
+          <ChipGroup legend={t.form.category} error={errors.category} errorId={`${uid}-category-error`}>
+            {categories.map((category, index) => (
+              <label key={category.id} className={chip}>
                 <input
+                  id={index === 0 ? `${uid}-category` : undefined}
                   type="radio"
                   name={`${uid}-category`}
-                  value={category}
-                  checked={draft.category === category}
-                  onChange={() => set("category", category)}
+                  value={category.id}
+                  checked={draft.category === category.id}
+                  onChange={() => set("category", category.id)}
+                  aria-invalid={errors.category ? true : undefined}
+                  aria-describedby={errors.category ? `${uid}-category-error` : undefined}
                   className="sr-only"
                 />
-                {t.categories[category]}
+                {localText(category.name, lang)}
               </label>
             ))}
           </ChipGroup>
 
-          {/* Sizes (optional for night suits & winter, where stoles are one size) */}
-          {CATEGORY_SIZES[draft.category] !== "none" && (
-          <ChipGroup
-            legend={t.form.sizes}
-            hint={CATEGORY_SIZES[draft.category] === "optional" ? t.form.sizesOptionalHint : t.form.sizesHint}
-            error={errors.sizes}
-            errorId={`${uid}-sizes-error`}
-          >
-            {SIZE_OPTIONS.map((size, index) => (
-              <label key={size} className={`${chip} min-w-14`}>
-                <input
-                  id={index === 0 ? `${uid}-sizes` : undefined}
-                  type="checkbox"
-                  aria-invalid={errors.sizes ? true : undefined}
-                  aria-describedby={errors.sizes ? `${uid}-sizes-error` : undefined}
-                  value={size}
-                  checked={draft.sizes.includes(size)}
-                  onChange={(e) =>
-                    set("sizes", e.target.checked ? [...draft.sizes, size] : draft.sizes.filter((s) => s !== size))
-                  }
-                  className="sr-only"
-                />
-                {size}
-              </label>
-            ))}
-          </ChipGroup>
+          {/* Sizes follow the category's rule (optional e.g. for one-size stoles, hidden for "no sizes") */}
+          {rule !== "none" && (
+            <ChipGroup
+              legend={t.form.sizes}
+              hint={rule === "optional" ? t.form.sizesOptionalHint : t.form.sizesHint}
+              error={errors.sizes}
+              errorId={`${uid}-sizes-error`}
+            >
+              {SIZE_OPTIONS.map((size, index) => (
+                <label key={size} className={`${chip} min-w-14`}>
+                  <input
+                    id={index === 0 ? `${uid}-sizes` : undefined}
+                    type="checkbox"
+                    aria-invalid={errors.sizes ? true : undefined}
+                    aria-describedby={errors.sizes ? `${uid}-sizes-error` : undefined}
+                    value={size}
+                    checked={draft.sizes.includes(size)}
+                    onChange={(e) =>
+                      set("sizes", e.target.checked ? [...draft.sizes, size] : draft.sizes.filter((s) => s !== size))
+                    }
+                    className="sr-only"
+                  />
+                  {size}
+                </label>
+              ))}
+            </ChipGroup>
           )}
+
+          {/* Colours: typed names become removable chips; the customer picks one in the shop */}
+          <div>
+            <label htmlFor={`${uid}-colors`} className={field.label}>
+              {t.form.colors} <span className="font-normal text-muted">· {t.form.optional}</span>
+            </label>
+            <p id={`${uid}-colors-hint`} className="-mt-1 mb-2.5 text-sm text-muted">
+              {t.form.colorsHint(LIMITS.maxColors)}
+            </p>
+            {draft.colors.length > 0 && (
+              <ul aria-label={t.form.colorsAdded} className="mb-2.5 flex flex-wrap gap-2">
+                {draft.colors.map((color) => (
+                  <li
+                    key={color}
+                    className="inline-flex min-h-11 items-center gap-0.5 rounded-full border border-ink bg-ink pl-4 pr-1 text-[15px] font-bold text-white"
+                  >
+                    {color}
+                    <button
+                      type="button"
+                      onClick={() => removeColor(color)}
+                      aria-label={t.form.colorRemove(color)}
+                      className="grid h-9 w-9 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex max-w-md gap-2">
+              <input
+                ref={colorInputRef}
+                id={`${uid}-colors`}
+                type="text"
+                value={colorInput}
+                // Room for a pasted list ("Rojo sangre, Marrón, Rojo chile"): with only LIMITS.color the browser would cut
+                // the paste and the cut-off last colour would be saved. Each colour's own length is checked in mergeColors.
+                maxLength={LIMITS.maxColors * (LIMITS.color + 2)}
+                autoComplete="off"
+                placeholder={t.form.colorPlaceholder}
+                onKeyDown={onColorKeyDown}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // Phone keyboards often send no key event for ",": react to the text instead.
+                  const lastComma = value.lastIndexOf(",");
+                  if (lastComma >= 0) {
+                    addColors(value.slice(0, lastComma), value.slice(lastComma + 1).trimStart());
+                  } else {
+                    setColorInput(value);
+                    if (errors.colors) setErrors((er) => ({ ...er, colors: undefined }));
+                  }
+                }}
+                aria-invalid={errors.colors ? true : undefined}
+                aria-describedby={`${uid}-colors-hint${errors.colors ? ` ${uid}-colors-error` : ""}`}
+                className={`${field.input} min-w-0 flex-1`}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  addColors(colorInput);
+                  colorInputRef.current?.focus();
+                }}
+                disabled={!colorInput.trim()}
+                aria-label={t.form.colorAddLabel}
+                className={`${btn.secondary} shrink-0 px-4`}
+              >
+                <Plus className="h-4 w-4 text-brand" aria-hidden="true" />
+                {t.form.colorAdd}
+              </button>
+            </div>
+            {errors.colors && <FieldError id={`${uid}-colors-error`}>{errors.colors}</FieldError>}
+          </div>
 
           {/* Badge */}
           <ChipGroup legend={t.form.badge}>
@@ -570,13 +764,27 @@ export function ProductForm({
   );
 }
 
-function FieldError({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <p id={id} className={field.error}>
-      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-      {children}
-    </p>
-  );
+type MergedColors = { list: string[]; duplicate: boolean; overLimit: boolean; tooLong: string[] };
+
+/**
+ * `list` plus the colours in `raw` (a comma also separates them, so "Rojo, Azul" adds two). Repeats (ignoring
+ * case and accents) are skipped and nothing goes past LIMITS.maxColors; the flags say whether either happened.
+ * Colours longer than LIMITS.color are not added (nor cut short): they come back in `tooLong`.
+ */
+function mergeColors(list: string[], raw: string): MergedColors {
+  const next = [...list];
+  let duplicate = false;
+  let overLimit = false;
+  const tooLong: string[] = [];
+  for (const part of raw.split(",")) {
+    const color = part.replace(/\s+/g, " ").trim();
+    if (!color) continue;
+    if (color.length > LIMITS.color) tooLong.push(color);
+    else if (next.some((c) => normalizeName(c) === normalizeName(color))) duplicate = true;
+    else if (next.length >= LIMITS.maxColors) overLimit = true;
+    else next.push(color);
+  }
+  return { list: next, duplicate, overLimit, tooLong };
 }
 
 function ChipGroup(props: { legend: string; hint?: string; error?: string; errorId?: string; children: ReactNode }) {

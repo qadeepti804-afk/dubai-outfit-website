@@ -2,9 +2,15 @@
  * Talks to the admin API (api/admin/*). Same origin; the session lives in an HttpOnly
  * cookie, so this file never sees or stores any secret.
  */
-import type { Product } from "../lib/catalog";
+import type { CatalogData, CategoryDef, Product, Sale } from "../lib/catalog";
 
-export type CatalogState = { products: Product[] | null; updatedAt: string | null };
+/** What the server holds. Every field is null when nothing has been saved yet (the shop shows its built-in list). */
+export type CatalogState = {
+  products: Product[] | null;
+  categories: CategoryDef[] | null;
+  sale: Sale | null;
+  updatedAt: string | null;
+};
 
 /** Every state-changing request carries this header (CSRF guard on the server). */
 const CSRF_HEADER = { "X-Requested-With": "dubai-admin" } as const;
@@ -45,9 +51,14 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   return response;
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 function toCatalogState(body: Record<string, unknown>): CatalogState {
   return {
     products: Array.isArray(body.products) ? (body.products as Product[]) : null,
+    categories: Array.isArray(body.categories) ? (body.categories as CategoryDef[]) : null,
+    sale: isRecord(body.sale) ? (body.sale as Sale) : null,
     updatedAt: typeof body.updatedAt === "string" ? body.updatedAt : null,
   };
 }
@@ -79,12 +90,15 @@ export async function getCatalog(): Promise<CatalogState> {
   return toCatalogState(await readJson(response));
 }
 
-/** Saves the whole list. A 409 error carries the fresh list in error.body (see conflictState). */
-export async function saveCatalog(products: Product[], baseUpdatedAt: string | null): Promise<CatalogState> {
+/**
+ * Saves the whole catalogue (products, categories and sale; sale null = no sale). A 409 error carries
+ * what the server holds now in error.body (see conflictState).
+ */
+export async function saveCatalog(data: CatalogData, baseUpdatedAt: string | null): Promise<CatalogState> {
   const response = await request("/api/admin/catalog", {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-    body: JSON.stringify({ products, baseUpdatedAt }),
+    body: JSON.stringify({ products: data.products, categories: data.categories, sale: data.sale, baseUpdatedAt }),
   });
   return toCatalogState(await readJson(response));
 }

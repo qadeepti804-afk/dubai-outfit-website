@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, MessageCircle, ShoppingBag, X } from "lucide-react";
+import { Check, MessageCircle, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { productPhotoFrames } from "../data/images";
-import type { Product } from "../data/content";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
+import { usePricing } from "../context/PricingContext";
 import { useI18n } from "../i18n/context";
-import { offeredSizes } from "../lib/catalog";
+import { findCategory, offeredSizes, type Product } from "../lib/catalog";
 import { flyToBag } from "../lib/flyToBag";
-import { formatPrice, orderLink, resolveBag } from "../lib/order";
+import { orderLink, resolveBag } from "../lib/order";
+import { MAX_QTY, WHOLESALE_MIN_QTY, type UnitPrice } from "../lib/pricing";
 import { lockScroll } from "../lib/scrollLock";
 import { cn } from "../utils/cn";
 import { Button } from "./ui/Button";
+import { PhotoSoon } from "./ui/PhotoSoon";
+import { Price } from "./ui/Price";
 import { Stars } from "./ui/Stars";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -24,19 +27,31 @@ type ProductViewerProps = {
 /**
  * Quick view for a product.
  * If several photos exist (01-sol-naciente-01.jpg, -02.jpg…), dragging the photo turns the garment.
- * With a single photo it simply shows that photo.
+ * With a single photo it simply shows that photo; with none, the "photo coming soon" frame.
+ * In wholesale mode a quantity stepper starts at the minimum per style and "add" adds that many.
  */
 export default function ProductViewer({ product, onClose }: ProductViewerProps) {
   const { addToCart } = useCart();
-  const { products } = useCatalog();
+  const { categories } = useCatalog();
+  const { mode, sale, priceOf, pricesCurrent } = usePricing();
   const { t, L } = useI18n();
+  const wholesale = mode === "wholesale";
 
   const frames = useMemo(() => (product ? productPhotoFrames(product) : []), [product]);
   const spins = frames.length > 1;
+  const sizes = useMemo(() => (product ? offeredSizes(product, categories) : []), [product, categories]);
+  const colors = product?.colors ?? [];
 
   const [frame, setFrame] = useState(0);
-  const [size, setSize] = useState("M");
+  const [size, setSize] = useState("");
+  const [color, setColor] = useState("");
+  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+
+  // The first size and colour are chosen until the customer picks another (also when the catalogue
+  // changes under an open quick view and the chosen one is gone).
+  const chosenSize = sizes.includes(size) ? size : (sizes[0] ?? "");
+  const chosenColor = colors.includes(color) ? color : (colors[0] ?? "");
 
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -48,13 +63,15 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Start fresh each time a product opens.
+  // Start fresh each time a product opens; wholesale starts at the minimum pieces per style.
   useEffect(() => {
     if (!product) return;
     setFrame(0);
-    setSize(offeredSizes(product)[0] ?? "");
+    setSize("");
+    setColor("");
+    setQty(wholesale ? WHOLESALE_MIN_QTY : 1);
     setAdded(false);
-  }, [product]);
+  }, [product, wholesale]);
 
   // While open: lock page scroll, move focus inside, keep Tab inside, close on Escape,
   // and give focus back to the card that opened it.
@@ -123,12 +140,25 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
     }
   };
 
+  /** Retail adds one piece; wholesale adds what the stepper says. */
+  const pieces = wholesale ? qty : 1;
+
   const handleAdd = () => {
     if (!product) return;
-    flyToBag(photoRef.current);
-    addToCart(product.id, size, t.viewer.addedToast(L(product.name), size || undefined));
+    flyToBag(photoRef.current); // no photo, no flight
+    const details = t.bag.lineDetails(chosenSize, chosenColor);
+    addToCart(
+      { productId: product.id, size: chosenSize, color: chosenColor },
+      pieces,
+      t.viewer.addedToast(L(product.name), details, pieces, wholesale)
+    );
     setAdded(true);
   };
+
+  const unit: UnitPrice = product ? priceOf(product) : {};
+  const category = product ? findCategory(categories, product.category) : undefined;
+  // Ordering straight from here skips the bag, so it must meet the wholesale minimum on its own.
+  const directBlocked = wholesale && pieces < WHOLESALE_MIN_QTY;
 
   return (
     <AnimatePresence>
@@ -178,13 +208,17 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
                 spins && "cursor-grab touch-pan-y select-none active:cursor-grabbing"
               )}
             >
-              <img
-                ref={photoRef}
-                src={frames[frame]}
-                alt={L(product.imageAlt)}
-                draggable={false}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              {frames[frame] ? (
+                <img
+                  ref={photoRef}
+                  src={frames[frame]}
+                  alt={L(product.imageAlt)}
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <PhotoSoon className="absolute inset-0" />
+              )}
               {spins && (
                 <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-paper/90 px-3 py-1.5 text-sm">
                   {t.viewer.dragSpin} ({t.viewer.frameOf(frame + 1, frames.length)})
@@ -193,16 +227,27 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
             </div>
 
             <div className="flex flex-col p-6 sm:p-8">
-              <p className="text-[15px] text-muted">{t.products.filters[product.category]}</p>
+              {category && <p className="text-[15px] text-muted">{L(category.name)}</p>}
               <h2 id="viewer-title" className="mt-1 pr-10 font-display text-3xl leading-tight sm:text-4xl">
                 {L(product.name)}
               </h2>
 
-              {product.price !== undefined && (
-                <p className="mt-3 text-xl font-bold">
-                  {formatPrice(product.price, t.locale)} <span className="text-base font-normal text-muted">MXN</span>
-                </p>
+              {unit.price !== undefined ? (
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-xl font-bold">
+                    <Price unit={unit} suffix="MXN" perPiece={wholesale} />
+                  </p>
+                  {unit.discount !== undefined && (
+                    <span className="rounded-full bg-brand px-2.5 py-0.5 text-[13px] font-bold text-white">
+                      <span aria-hidden="true">-{unit.discount}%</span>
+                      <span className="sr-only">{t.sale.offAria(unit.discount)}</span>
+                    </span>
+                  )}
+                </div>
+              ) : (
+                wholesale && <p className="mt-3 font-bold text-brand">{t.mode.askPrice}</p>
               )}
+              {wholesale && <p className="mt-1 text-sm text-muted">{t.mode.minimum(WHOLESALE_MIN_QTY)}</p>}
 
               {/* Only built-in pieces have reviews; new ones show no stars rather than made-up numbers. */}
               {product.rating !== undefined && product.reviews !== undefined && (
@@ -216,28 +261,83 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
 
               <p className="mt-5 leading-relaxed text-muted">{L(product.description)}</p>
 
-              {offeredSizes(product).length > 0 && (
-              <fieldset className="mt-7">
-                <legend className="font-bold">{t.viewer.size}</legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {offeredSizes(product).map((option) => (
+              {/* With a single colour it is still shown (and chosen), so the order says which one. */}
+              {colors.length > 0 && (
+                <fieldset className="mt-7">
+                  <legend className="font-bold">{t.viewer.color}</legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {colors.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={option === chosenColor}
+                        onClick={() => setColor(option)}
+                        className={cn(
+                          "min-h-11 rounded-full border px-4 py-1.5 font-medium transition-colors",
+                          option === chosenColor ? "border-ink bg-ink text-white" : "border-ink/20 text-ink hover:border-ink"
+                        )}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {sizes.length > 0 && (
+                <fieldset className="mt-7">
+                  <legend className="font-bold">{t.viewer.size}</legend>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {sizes.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={option === chosenSize}
+                        onClick={() => setSize(option)}
+                        className={cn(
+                          "h-11 min-w-12 rounded-full border px-4 font-medium transition-colors",
+                          option === chosenSize ? "border-ink bg-ink text-white" : "border-ink/20 text-ink hover:border-ink"
+                        )}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {wholesale && (
+                <div className="mt-7">
+                  <p id="viewer-qty-label" className="font-bold">
+                    {t.viewer.quantity}
+                  </p>
+                  <div
+                    role="group"
+                    aria-labelledby="viewer-qty-label"
+                    className="mt-3 inline-flex items-center rounded-full border border-line bg-paper"
+                  >
                     <button
-                      key={option}
                       type="button"
-                      aria-pressed={option === size}
-                      onClick={() => setSize(option)}
-                      className={cn(
-                        "h-11 min-w-12 rounded-full border px-4 font-medium transition-colors",
-                        option === size
-                          ? "border-ink bg-ink text-white"
-                          : "border-ink/20 text-ink hover:border-ink"
-                      )}
+                      onClick={() => setQty((current) => Math.max(1, current - 1))}
+                      disabled={qty <= 1}
+                      aria-label={t.viewer.decrease}
+                      className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-tint disabled:opacity-40"
                     >
-                      {option}
+                      <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
-                  ))}
+                    {/* <output> is a polite live region: the new number is read out after each tap. */}
+                    <output className="w-12 text-center text-lg font-bold tabular-nums">{qty}</output>
+                    <button
+                      type="button"
+                      onClick={() => setQty((current) => Math.min(MAX_QTY.wholesale, current + 1))}
+                      disabled={qty >= MAX_QTY.wholesale}
+                      aria-label={t.viewer.increase}
+                      className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-tint disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-              </fieldset>
               )}
 
               <Button onClick={handleAdd} className={cn("mt-8 w-full", added && "bg-brand")}>
@@ -249,21 +349,44 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
                 ) : (
                   <>
                     <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                    {t.viewer.addToBag}
+                    {wholesale ? t.viewer.addPieces(pieces) : t.viewer.addToBag}
                   </>
                 )}
               </Button>
 
-              {/* Skip the bag: order just this piece and size straight away. */}
-              <a
-                href={orderLink(resolveBag([{ productId: product.id, size, qty: 1 }], products), t, L)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-[#157a3c] font-bold text-[#157a3c] transition-colors duration-300 hover:bg-[#157a3c] hover:text-white"
-              >
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                {t.bag.buyNow}
-              </a>
+              {/* Skip the bag: order just this piece, size and colour straight away. */}
+              {directBlocked ? (
+                <>
+                  <button
+                    type="button"
+                    disabled
+                    className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-[#157a3c] font-bold text-[#157a3c] opacity-45"
+                  >
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    {t.bag.buyNow}
+                  </button>
+                  <p className="mt-2 text-center text-sm text-muted">{t.viewer.buyNowMin(WHOLESALE_MIN_QTY)}</p>
+                </>
+              ) : (
+                <a
+                  href={orderLink(
+                    resolveBag([{ productId: product.id, size: chosenSize, color: chosenColor, qty: pieces }], [product], priceOf),
+                    t,
+                    L,
+                    { mode, sale }
+                  )}
+                  // A sale that ended while the phone slept: show the new price instead of sending the old one.
+                  onClick={(event) => {
+                    if (!pricesCurrent()) event.preventDefault();
+                  }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-[#157a3c] font-bold text-[#157a3c] transition-colors duration-300 hover:bg-[#157a3c] hover:text-white"
+                >
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  {t.bag.buyNow}
+                </a>
+              )}
 
               <p className="mt-4 text-center text-sm text-muted">{t.viewer.shipping}</p>
             </div>

@@ -1,6 +1,7 @@
 import { MotionConfig } from "framer-motion";
 import { CartProvider } from "./context/CartContext";
 import { CatalogProvider } from "./context/CatalogContext";
+import { PricingProvider } from "./context/PricingContext";
 import { I18nProvider, useI18n } from "./i18n/context";
 import Navbar, { AnnouncementBar } from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -33,27 +34,30 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <I18nProvider>
         <CatalogProvider>
-          <CartProvider>
-            <SkipLink />
-            <AnnouncementBar />
-            <Navbar />
+          {/* Retail/wholesale and the live flash sale; the bag follows the mode, so it sits inside. */}
+          <PricingProvider>
+            <CartProvider>
+              <SkipLink />
+              <AnnouncementBar />
+              <Navbar />
 
-            <main id="contenido">
-              <Hero />
-              <Ticker />
-              <Products />
-              <Features />
-              <Lookbook />
-              <Testimonials />
-              <FAQ />
-            </main>
+              <main id="contenido">
+                <Hero />
+                <Ticker />
+                <Products />
+                <Features />
+                <Lookbook />
+                <Testimonials />
+                <FAQ />
+              </main>
 
-            <Footer />
-            <CartDrawer />
-            <Toast />
-            <WhatsAppFab />
-            <PalettePicker />
-          </CartProvider>
+              <Footer />
+              <CartDrawer />
+              <Toast />
+              <WhatsAppFab />
+              <PalettePicker />
+            </CartProvider>
+          </PricingProvider>
         </CatalogProvider>
       </I18nProvider>
     </MotionConfig>

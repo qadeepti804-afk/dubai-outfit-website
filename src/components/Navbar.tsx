@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { usePricing } from "../context/PricingContext";
 import { useI18n } from "../i18n/context";
 import { cn } from "../utils/cn";
+import { ModeSwitch } from "./ModeSwitch";
+import SaleBanner from "./SaleBanner";
 import { Logo } from "./ui/Logo";
 
+/** The strip above the header: the flash sale while one is live, otherwise the shipping promise. */
 export function AnnouncementBar() {
   const { t } = useI18n();
+  const { sale } = usePricing();
 
+  if (sale) return <SaleBanner sale={sale} />;
   return <p className="bg-ink px-4 py-2 text-center text-sm text-white/85">{t.announcement.text}</p>;
 }
 
@@ -34,6 +40,7 @@ function LanguageToggle({ className }: { className?: string }) {
 export default function Navbar() {
   const { t } = useI18n();
   const { count, openBag } = useCart();
+  const { mode } = usePricing();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // A red thread along the bottom of the header that grows as you scroll down the page.
@@ -104,7 +111,7 @@ export default function Navbar() {
             id="bag-button"
             onClick={openBag}
             aria-haspopup="dialog"
-            aria-label={t.a11y.cartLabel(count)}
+            aria-label={mode === "wholesale" ? t.a11y.cartLabelWholesale(count) : t.a11y.cartLabel(count)}
             className="relative grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-tint"
           >
             <ShoppingBag className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
@@ -152,7 +159,11 @@ export default function Navbar() {
                 ))}
               </ul>
             </nav>
-            <LanguageToggle className="mt-4 border border-line" />
+            {/* Phones reach the price type from anywhere, not only from the collection header. */}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <ModeSwitch />
+              <LanguageToggle className="border border-line" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
