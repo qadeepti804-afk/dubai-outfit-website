@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
-import { ArrowUp, Clock, Mail, MapPin, MessageCircle } from "lucide-react";
+import { ArrowUp, Mail, MapPin, MessageCircle } from "lucide-react";
 import { brand, footerLinkHrefs, paymentMethods, whatsappFor } from "../data/content";
 import { useI18n } from "../i18n/context";
 import { ease, inViewOnce } from "../lib/motion";
@@ -55,35 +55,15 @@ function Wordmark() {
 
 const iconProps = { className: "h-[18px] w-[18px]", "aria-hidden": true } as const;
 
+/**
+ * Round contact buttons under the logo. The shop's Instagram, Facebook and TikTok accounts are not confirmed
+ * yet, so only WhatsApp for now; add the real profiles here (label, href, icon) when they exist.
+ */
 const socials: { label: string; href: string; icon: ReactNode }[] = [
   {
-    label: "Instagram",
-    href: "https://instagram.com/dubaioutfits",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} {...iconProps}>
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
-    label: "Facebook",
-    href: "https://facebook.com/dubaioutfits",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" {...iconProps}>
-        <path d="M9.1 23.7v-8H6.6v-3.7h2.5V9.9c0-4.1 1.8-6 5.9-6 .4 0 1 0 1.5.1.6.1 1.1.2 1.1.2v3.3c-.2 0-.7 0-.7 0-.7 0-1.3.1-1.7.3-.3.2-.7.6-.7 1.6v1.3h3.9l-.4 2.1-.3 1.6h-3.2v8.2" />
-      </svg>
-    ),
-  },
-  {
-    label: "TikTok",
-    href: "https://tiktok.com/@dubaioutfits",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" {...iconProps}>
-        <path d="M12.5.02c1.3-.02 2.6-.01 3.9-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
-      </svg>
-    ),
+    label: "WhatsApp",
+    href: `https://wa.me/${brand.whatsappNumber}`,
+    icon: <MessageCircle {...iconProps} />,
   },
 ];
 
@@ -169,10 +149,6 @@ export default function Footer() {
                 <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {brand.email}
               </a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t.footer.hours}
             </li>
             <li className="flex items-center gap-3">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -9,7 +9,7 @@ import Ticker from "./components/Ticker";
 import Products from "./components/Products";
 import Features from "./components/Features";
 import Lookbook from "./components/Lookbook";
-import Testimonials from "./components/Testimonials";
+import HowToOrder from "./components/HowToOrder";
 import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import Toast from "./components/Toast";
@@ -47,7 +47,7 @@ export default function App() {
                 <Products />
                 <Features />
                 <Lookbook />
-                <Testimonials />
+                <HowToOrder />
                 <FAQ />
               </main>
 

@@ -1,8 +1,0 @@
-# Not part of the website: keep uploads small.
-node_modules
-dist
-_backup-before-redesign
-design-mockups
-# Local secrets and link info stay on this computer.
-.env*
-.vercel

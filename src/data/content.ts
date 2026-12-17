@@ -1,21 +1,9 @@
 import { productImage } from "./images";
-import type { Localized } from "../i18n/types";
 
 /* ───────────────────────── Types ───────────────────────── */
 
 export type { Category, Product, ProductCategory } from "../lib/catalog";
 import type { Product } from "../lib/catalog";
-
-export type Testimonial = {
-  id: string;
-  name: string;
-  city: Localized;
-  product: Localized;
-  rating: number;
-  quote: Localized;
-  initials: string;
-  tone: string;
-};
 
 /* ───────────────────────── Brand ───────────────────────── */
 
@@ -63,8 +51,8 @@ export const products: Product[] = [
       en: "Crimson red kurti with gold embroidery across the yoke, on a mannequin",
     },
     description: {
-      es: "Kurti de algodón hecho a mano con intrincado bordado geométrico y floral dorado en cuello, mangas y bastilla.",
-      en: "Handcrafted cotton kurti with intricate gold geometric and floral embroidery along the neckline, sleeves, and hem.",
+      es: "Kurti con intrincado bordado geométrico y floral dorado en cuello, mangas y bastilla.",
+      en: "Kurti with intricate gold geometric and floral embroidery along the neckline, sleeves, and hem.",
     },
   },
   {
@@ -83,8 +71,8 @@ export const products: Product[] = [
       en: "White tunic with embroidered red roses and blue flowers, on a mannequin",
     },
     description: {
-      es: "Túnica de algodón marfil con vibrante bordado floral rojo y azul y delicado borde de encaje.",
-      en: "Crisp ivory cotton tunic with vibrant red and blue floral embroidery and delicate scalloped lace trim.",
+      es: "Túnica marfil con vibrante bordado floral rojo y azul y delicado borde de encaje.",
+      en: "Crisp ivory tunic with vibrant red and blue floral embroidery and delicate scalloped lace trim.",
     },
   },
   {
@@ -94,17 +82,15 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Hecho a mano", en: "Handmade" },
-    rating: 5.0,
-    reviews: 94,
+    badge: { es: "Bordado", en: "Embroidered" },
     image: productImage("05-rosas-encaje", photo(36043525, 720, 900)),
     imageAlt: {
-      es: "Kurti blanco de algodón hecho a mano con rosas rojas y flores azules bordadas y encaje en cintura y bajo",
-      en: "Handmade white cotton kurti with embroidered red roses, blue flowers, waist lace, and scalloped lace hem",
+      es: "Kurti blanco con rosas rojas y flores azules bordadas y encaje en cintura y bajo",
+      en: "White kurti with embroidered red roses, blue flowers, waist lace, and scalloped lace hem",
     },
     description: {
-      es: "Algodón blanco bordado a mano con rosas rojas, flores azules y detalles de encaje en cintura y bajo.",
-      en: "White cotton hand-embroidered with red roses, blue flowers, and lace accents at the waist and hem.",
+      es: "Blanco, bordado con rosas rojas, flores azules y detalles de encaje en cintura y bajo.",
+      en: "White, embroidered with red roses, blue flowers, and lace accents at the waist and hem.",
     },
   },
   {
@@ -114,17 +100,15 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Hecho a mano", en: "Handmade" },
-    rating: 4.9,
-    reviews: 78,
+    badge: { es: "Bordado", en: "Embroidered" },
     image: productImage("06-rayas-marino", photo(39287856, 720, 900)),
     imageAlt: {
-      es: "Kurti de rayas azul marino y blanco con bordado artesanal blanco en medallones y flores",
-      en: "Navy-and-white striped handmade kurti with white medallion and mini floral embroidery",
+      es: "Kurti de rayas azul marino y blanco con bordado blanco en medallones y flores",
+      en: "Navy-and-white striped kurti with white medallion and mini floral embroidery",
     },
     description: {
-      es: "Rayas azul marino con medallones y florecitas bordadas a mano en hilo blanco. Ligero y muy fresco.",
-      en: "Navy pinstripes with hand-embroidered white medallions and tiny flowers. Light and breathable.",
+      es: "Rayas azul marino con medallones y florecitas bordadas en hilo blanco. Ligero y muy fresco.",
+      en: "Navy pinstripes with embroidered white medallions and tiny flowers. Light and breathable.",
     },
   },
   {
@@ -134,17 +118,15 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Hecho a mano", en: "Handmade" },
-    rating: 5.0,
-    reviews: 112,
+    badge: { es: "Bordado", en: "Embroidered" },
     image: productImage("07-rojo-chikankari", photo(10630569, 720, 900)),
     imageAlt: {
-      es: "Kurti rojo de algodón con bordado artesanal blanco en pechera geométrica y flores",
-      en: "Handmade crimson red cotton kurti with white geometric yoke and botanical embroidery",
+      es: "Kurti rojo con bordado blanco en pechera geométrica y flores",
+      en: "Crimson red kurti with white geometric yoke and botanical embroidery",
     },
     description: {
-      es: "Rojo vibrante con pechera geométrica y motivos botánicos bordados a mano en hilo blanco.",
-      en: "Vibrant red cotton with a geometric yoke and botanical motifs hand-embroidered in white thread.",
+      es: "Rojo vibrante con pechera geométrica y motivos botánicos bordados en hilo blanco.",
+      en: "Vibrant red with a geometric yoke and botanical motifs embroidered in white thread.",
     },
   },
   {
@@ -154,16 +136,14 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Hecho a mano", en: "Handmade" },
-    rating: 4.9,
-    reviews: 65,
+    badge: { es: "Bordado", en: "Embroidered" },
     image: productImage("08-cielo-rayas", photo(20407194, 720, 900)),
     imageAlt: {
-      es: "Kurti azul cielo de rayas finas con bordado floral blanco hecho a mano en escote y falda",
-      en: "Sky-blue fine pinstripe handmade kurti with white floral embroidery at the neckline and skirt",
+      es: "Kurti azul cielo de rayas finas con bordado floral blanco en escote y falda",
+      en: "Sky-blue fine pinstripe kurti with white floral embroidery at the neckline and skirt",
     },
     description: {
-      es: "Rayas finas azul cielo con bordado botánico blanco hecho a mano en cuello, mangas y bajo.",
+      es: "Rayas finas azul cielo con bordado botánico blanco en cuello, mangas y bajo.",
       en: "Fine sky-blue pinstripes with white botanical hand embroidery along the neckline, sleeves, and hem.",
     },
   },
@@ -273,12 +253,12 @@ export const products: Product[] = [
     colors: ["Beige", "Rosa palo", "Vino"],
     image: productImage("17-brasier-algodon", ""),
     imageAlt: {
-      es: "Tres brasieres de algodón en beige, rosa y vino",
-      en: "Three cotton bras in beige, blush pink, and maroon",
+      es: "Tres brasieres en beige, rosa y vino",
+      en: "Three bras in beige, blush pink, and maroon",
     },
     description: {
-      es: "Brasier de copa suave en algodón transpirable, pensado para comodidad todo el día y soporte natural. Beige, rosa y vino.",
-      en: "Ultra-soft, breathable cotton foam-cup bra designed for all-day comfort and smooth support. Beige, blush, and maroon.",
+      es: "Brasier de copa suave y transpirable, pensado para comodidad todo el día y soporte natural. Beige, rosa y vino.",
+      en: "Ultra-soft, breathable foam-cup bra designed for all-day comfort and smooth support. Beige, blush, and maroon.",
     },
   },
   {
@@ -296,79 +276,9 @@ export const products: Product[] = [
       en: "Folded pink striped night suit beside a cream knitted stole",
     },
     description: {
-      es: "Cómoda pijama de dos piezas en algodón a rayas, combinada con un suave chal tejido de invierno.",
-      en: "Cozy striped cotton two-piece night suit paired with a soft woven winter stole.",
+      es: "Cómoda pijama de dos piezas a rayas, combinada con un suave chal tejido de invierno.",
+      en: "Cozy striped two-piece night suit paired with a soft woven winter stole.",
     },
-  },
-];
-
-/* ───────────────────────── Testimonials ───────────────────────── */
-
-export const testimonials: Testimonial[] = [
-  {
-    id: "mariana",
-    name: "Mariana G.",
-    city: { es: "Ciudad de México", en: "Mexico City" },
-    product: { es: "Sol Naciente", en: "Sunrise" },
-    rating: 5,
-    quote: {
-      es: "Lo compré para la oficina y ahora es mi prenda favorita. El bordado se ve aún más bonito en persona y la tela es súper fresca.",
-      en: "I bought it for the office and now it's my favorite piece. The embroidery looks even better in person and the fabric is so cool.",
-    },
-    initials: "MG",
-    tone: "from-rose to-ember",
-  },
-  {
-    id: "lucia",
-    name: "Lucía R.",
-    city: { es: "Monterrey, NL", en: "Monterrey, NL" },
-    product: { es: "Flores de Fuego", en: "Fire Flowers" },
-    rating: 5,
-    quote: {
-      es: "Fui a una boda con mi kurti Flores de Fuego y no paraban de preguntarme dónde lo compré. Llegó en tres días, empacado como regalo.",
-      en: "I wore my Fire Flowers kurti to a wedding and everyone kept asking where I got it. It arrived in three days, gift-wrapped.",
-    },
-    initials: "LR",
-    tone: "from-teal to-plum-2",
-  },
-  {
-    id: "fernanda",
-    name: "Fernanda S.",
-    city: { es: "Guadalajara, JAL", en: "Guadalajara, JAL" },
-    product: { es: "Denim Nómada", en: "Nomad Denim" },
-    rating: 5,
-    quote: {
-      es: "Es cómodo para todo el día. Lo combino con jeans entre semana y con sandalias el fin de semana. Las tallas son reales.",
-      en: "It's comfortable all day. I pair it with jeans on weekdays and sandals on weekends. The sizes run true.",
-    },
-    initials: "FS",
-    tone: "from-plum-2 to-rose",
-  },
-  {
-    id: "daniela",
-    name: "Daniela P.",
-    city: { es: "Puebla, PUE", en: "Puebla, PUE" },
-    product: { es: "Flores de Fuego", en: "Fire Flowers" },
-    rating: 5,
-    quote: {
-      es: "El detalle del bordado es increíble, se nota el trabajo a mano. Además el envío llegó en dos días. ¡Repetiré!",
-      en: "The embroidery detail is incredible, you can tell it's handmade. Plus it arrived in two days. I'll order again!",
-    },
-    initials: "DP",
-    tone: "from-ember to-rose",
-  },
-  {
-    id: "ana-sofia",
-    name: "Ana Sofía M.",
-    city: { es: "Mérida, YUC", en: "Mérida, YUC" },
-    product: { es: "Encaje Naranja", en: "Orange Lace" },
-    rating: 5,
-    quote: {
-      es: "Compré el pack Favorito y las tres piezas me sirvieron para toda la temporada. La atención por WhatsApp fue rapidísima.",
-      en: "I bought the Favorite pack and the three pieces covered me for the whole season. WhatsApp support was instant.",
-    },
-    initials: "AM",
-    tone: "from-teal to-ember",
   },
 ];
 
@@ -380,4 +290,5 @@ export const footerLinkHrefs = {
   help: ["#faq", "#faq", "#faq", "#faq", "#faq"],
 };
 
-export const paymentMethods = ["VISA", "Mastercard", "OXXO", "SPEI", "Mercado Pago"];
+/** Only bank transfer for now (confirmed 2026-12-18); add methods here when the shop accepts more. */
+export const paymentMethods = ["Transferencia SPEI"];

@@ -5,7 +5,7 @@ export const BADGE_PRESETS = [
   { es: "Nuevo", en: "New" },
   { es: "Más vendido", en: "Best seller" },
   { es: "Oferta", en: "Sale" },
-  { es: "Hecho a mano", en: "Handmade" },
+  { es: "Bordado", en: "Embroidered" },
 ] as const;
 
 /** The shop's address, for the WhatsApp message announcing a sale. */

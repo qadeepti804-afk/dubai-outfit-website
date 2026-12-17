@@ -2,7 +2,7 @@
 node_modules
 dist
 
-# Secrets and Vercel's local link (env vars live on Vercel)
+# Secrets (and the old Vercel link folder, still on some computers)
 .env*
 .vercel
 
@@ -15,7 +15,7 @@ design-mockups
 Thumbs.db
 *.log
 
-# wrangler files
+# Cloudflare local files and secrets
 .wrangler
 .dev.vars*
 !.dev.vars.example

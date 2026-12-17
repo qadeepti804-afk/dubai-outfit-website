@@ -15,7 +15,6 @@ import { cn } from "../utils/cn";
 import { Button } from "./ui/Button";
 import { PhotoSoon } from "./ui/PhotoSoon";
 import { Price } from "./ui/Price";
-import { Stars } from "./ui/Stars";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -248,16 +247,6 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
                 wholesale && <p className="mt-3 font-bold text-brand">{t.mode.askPrice}</p>
               )}
               {wholesale && <p className="mt-1 text-sm text-muted">{t.mode.minimum(WHOLESALE_MIN_QTY)}</p>}
-
-              {/* Only built-in pieces have reviews; new ones show no stars rather than made-up numbers. */}
-              {product.rating !== undefined && product.reviews !== undefined && (
-                <div className="mt-3 flex items-center gap-2 text-sm text-muted">
-                  <Stars rating={product.rating} size={14} label={t.testimonials.ratingImg(product.rating)} />
-                  <span>
-                    {product.rating.toFixed(1)} ({product.reviews})
-                  </span>
-                </div>
-              )}
 
               <p className="mt-5 leading-relaxed text-muted">{L(product.description)}</p>
 
