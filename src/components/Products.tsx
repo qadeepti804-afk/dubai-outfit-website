@@ -11,7 +11,7 @@ import coverDresses from "../assets/products/14-vestido-cobalto-rosa.webp";
 import coverUndergarments from "../assets/products/17-brasier-algodon.webp";
 import coverNightwear from "../assets/products/18-pijama-chal-invierno.webp";
 import { useI18n } from "../i18n/context";
-import type { Category, CategoryDef, Product } from "../lib/catalog";
+import { onHomePage, type Category, type CategoryDef, type Product } from "../lib/catalog";
 import { ease, inViewOnce, prefersReducedMotion } from "../lib/motion";
 import { WHOLESALE_MIN_QTY } from "../lib/pricing";
 import { cn } from "../utils/cn";
@@ -37,13 +37,17 @@ export default function Products() {
     return byCategory;
   }, [products]);
 
+  /** The pieces the owner put on the main page (the first view); everything else is only inside its category. */
+  const featured = useMemo(() => products.filter(onHomePage), [products]);
+
   /**
-   * "Todas" first, then the owner's categories in shop order. A category without pieces yet (made in the
-   * admin before adding any) gets no tile: it would only open an empty grid. It appears with its first piece.
+   * "Destacados" (the main page's pieces) first, then the owner's categories in shop order. A category without
+   * pieces yet (made in the admin before adding any) gets no tile: it would only open an empty grid. It appears
+   * with its first piece. With nothing on the main page, the first category opens instead.
    */
   const tiles = useMemo(
     () => [
-      { id: "Todas", label: t.products.all, count: products.length, cover: coverAll as string | null },
+      ...(featured.length > 0 ? [{ id: "Todas", label: t.products.all, count: featured.length, cover: coverAll as string | null }] : []),
       ...categories
         .filter((category) => (counts.get(category.id) ?? 0) > 0)
         .map((category) => ({
@@ -53,20 +57,20 @@ export default function Products() {
           cover: categoryCover(category, products),
         })),
     ],
-    [categories, counts, products, t, L]
+    [categories, counts, products, featured, t, L]
   );
   // Up to five tiles fill one row as before; more become a swipeable row on every screen size.
   const manyTiles = tiles.length > 5;
   const row = useTileRow(manyTiles, tiles.length);
 
-  // A category that was deleted or emptied while it was chosen (e.g. the saved catalogue arrived later) means "Todas".
-  const activeFilter: Category = tiles.some((tile) => tile.id === filter) ? filter : "Todas";
+  // A category that was deleted or emptied while it was chosen (e.g. the saved catalogue arrived later) means the first tile.
+  const activeFilter: Category = tiles.some((tile) => tile.id === filter) ? filter : (tiles[0]?.id ?? "Todas");
 
   const categoryNames = useMemo(() => new Map(categories.map((category) => [category.id, L(category.name)])), [categories, L]);
 
   const visible = useMemo(
-    () => (activeFilter === "Todas" ? products : products.filter((product) => product.category === activeFilter)),
-    [activeFilter, products]
+    () => (activeFilter === "Todas" ? featured : products.filter((product) => product.category === activeFilter)),
+    [activeFilter, products, featured]
   );
 
   return (
@@ -203,8 +207,12 @@ const BUILT_IN_COVERS = new Map<string, string>([
   ["nightwear", coverNightwear],
 ]);
 
-/** A category's tile picture: its bundled cover, else the photo of its first product that has one, else none. */
+/**
+ * A category's tile picture: the picture the owner uploaded for it, else its bundled cover, else the photo of
+ * its first product that has one, else none.
+ */
 function categoryCover(category: CategoryDef, products: readonly Product[]): string | null {
+  if (category.image) return category.image;
   const bundled = BUILT_IN_COVERS.get(category.id);
   if (bundled) return bundled;
   for (const product of products) {

@@ -10,7 +10,7 @@
  *   POST /api/admin/logout    -> 204, clears the cookie (403 without the CSRF header)
  *   GET  /api/admin/session   -> 204 / 401
  *   GET  /api/admin/catalog   -> {products, categories, sale, updatedAt} (same body), always the latest save
- *   PUT  /api/admin/catalog   {products, categories?, sale?, baseUpdatedAt} -> {products, categories, sale, updatedAt}
+ *   PUT  /api/admin/catalog   {products, categories?, sale?, baseUpdatedAt, schema?} -> {products, categories, sale, updatedAt}
  *                             categories / sale left out keep the stored ones; sale: null ends the sale.
  *                             Without categories (an admin page opened before they existed) a product also
  *                             keeps its stored colors / wholesalePrice when the request leaves them out.
@@ -19,7 +19,7 @@
  *   POST /api/admin/upload    raw WebP/JPEG/PNG bytes (max 4 MB) -> {url}
  *   GET  /media/products/...  product photos from R2
  */
-import { sanitizeCatalogData, type Product } from "../src/lib/catalog";
+import { sanitizeCatalogData, type CategoryDef, type Product } from "../src/lib/catalog";
 import { ADMIN_HEADERS, errorBody, HttpError, json, readBody, readJson, requireCsrfHeader, sleep, withHeaders } from "./http";
 import { clearedSessionCookie, hasValidSession, passwordMatches, requireSession, sessionCookie } from "./session";
 import {
@@ -57,21 +57,29 @@ const conflict = (current: StoredCatalog | null) => json(409, { error: "conflict
 const FIELDS_UNKNOWN_TO_OLD_PAGES = ["colors", "wholesalePrice"] as const;
 
 /**
+ * Added on 2026-12-18: the product's home-page switch and the category picture. The admin page sends
+ * schema: 3 since then; a save without it comes from a page opened before, which drops these fields.
+ */
+const CURRENT_SCHEMA = 3;
+const PRODUCT_FIELDS_SINCE_SCHEMA_3 = ["onHome"] as const;
+const CATEGORY_FIELDS_SINCE_SCHEMA_3 = ["image"] as const;
+
+/**
  * For a save from an old admin page: give each product the colours and wholesale price stored for the
  * same id when the request leaves them out. Without this, any edit, reorder or delete from a tab kept
  * open across the deploy would silently wipe them from every product. Runs on the raw request, before
  * validation, so only a field that is really absent is filled in.
  */
-function keepFieldsUnknownToOldPages(products: unknown, stored: readonly Product[]): unknown {
-  if (!Array.isArray(products) || stored.length === 0) return products;
-  const storedById = new Map(stored.map((product) => [product.id, product]));
-  return products.map((item: unknown) => {
+function keepFieldsUnknownToOldPages<T extends { id: string }>(items: unknown, stored: readonly T[], fields: readonly (keyof T & string)[]): unknown {
+  if (!Array.isArray(items) || stored.length === 0) return items;
+  const storedById = new Map(stored.map((item) => [item.id, item]));
+  return items.map((item: unknown) => {
     if (typeof item !== "object" || item === null || Array.isArray(item)) return item;
     const record = item as Record<string, unknown>;
     const before = typeof record.id === "string" ? storedById.get(record.id) : undefined;
-    if (!before) return item; // a new product: nothing stored to keep
+    if (!before) return item; // a new item: nothing stored to keep
     const merged: Record<string, unknown> = { ...record };
-    for (const field of FIELDS_UNKNOWN_TO_OLD_PAGES) {
+    for (const field of fields) {
       if (merged[field] === undefined && before[field] !== undefined) merged[field] = before[field];
     }
     return merged;
@@ -122,11 +130,12 @@ const adminRoutes: Routes = {
       if (typeof body !== "object" || body === null || Array.isArray(body)) {
         throw new HttpError(400, "invalid", "body must be {products, categories?, sale?, baseUpdatedAt}");
       }
-      const { products, categories, sale, baseUpdatedAt } = body as {
+      const { products, categories, sale, baseUpdatedAt, schema } = body as {
         products?: unknown;
         categories?: unknown;
         sale?: unknown;
         baseUpdatedAt?: unknown;
+        schema?: unknown;
       };
       if (baseUpdatedAt !== null && typeof baseUpdatedAt !== "string") {
         throw new HttpError(400, "invalid", "baseUpdatedAt must be a string or null");
@@ -140,23 +149,32 @@ const adminRoutes: Routes = {
       // Today's admin page always sends categories, so a save without them comes from a page opened
       // before the deploy, which also strips colours and wholesale prices it does not know about.
       const fromOldPage = categories === undefined || categories === null;
+      // A page from before 2026-12-18 (no schema) also drops the home-page switch and category pictures.
+      const beforeSchema3 = !(typeof schema === "number" && schema >= CURRENT_SCHEMA);
+      const productFields = [
+        ...(fromOldPage ? FIELDS_UNKNOWN_TO_OLD_PAGES : []),
+        ...(beforeSchema3 ? PRODUCT_FIELDS_SINCE_SCHEMA_3 : []),
+      ];
       const catalog = sanitizeCatalogData({
-        products: fromOldPage ? keepFieldsUnknownToOldPages(products, current?.products ?? []) : products,
-        categories: categories ?? current?.categories,
+        products: productFields.length > 0 ? keepFieldsUnknownToOldPages<Product>(products, current?.products ?? [], productFields) : products,
+        categories:
+          beforeSchema3 && !fromOldPage
+            ? keepFieldsUnknownToOldPages<CategoryDef>(categories, current?.categories ?? [], [...CATEGORY_FIELDS_SINCE_SCHEMA_3])
+            : (categories ?? current?.categories),
         sale: sale === undefined ? (current?.sale ?? null) : sale,
       });
       if (!catalog.ok) throw new HttpError(400, "invalid", catalog.error);
 
       if ((current?.updatedAt ?? null) !== baseUpdatedAt) return conflict(current);
 
-      const missing = await findMissingPhotos(env.BUCKET, catalog.value.products, current);
+      const missing = await findMissingPhotos(env.BUCKET, catalog.value.products, current, catalog.value.categories);
       if (missing.length > 0) throw new HttpError(400, "missing_photo", missing.join(", "));
 
       const saved = await writeCatalog(env.BUCKET, catalog.value, current);
       if (!saved) return conflict(await readCatalog(env.BUCKET)); // another save won the race
 
       // Photo cleanup runs after the response is sent.
-      ctx.waitUntil(cleanupAfterSave(env.BUCKET, current?.products ?? [], saved));
+      ctx.waitUntil(cleanupAfterSave(env.BUCKET, { products: current?.products ?? [], categories: current?.categories ?? [] }, saved));
       return json(200, catalogBody(saved));
     },
   },

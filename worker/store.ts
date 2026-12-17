@@ -11,7 +11,7 @@
  * overwrite each other.
  * Local development (cf dev) uses a simulated bucket on disk, so tests never touch the live shop.
  */
-import { sanitizeCatalogData, type Catalog, type CatalogData, type Product } from "../src/lib/catalog";
+import { sanitizeCatalogData, type Catalog, type CatalogData, type CategoryDef, type Product } from "../src/lib/catalog";
 
 export const CATALOG_KEY = "catalog/products.json";
 export const PHOTOS_PREFIX = "products/";
@@ -73,10 +73,11 @@ function photoKeyFromImage(image: string): string | null {
   return /^products\/[A-Za-z0-9_-]+\.(webp|jpg|png)$/.test(key) ? key : null;
 }
 
-function usedPhotos(products: Product[]): Set<string> {
+/** Photos in this bucket that a catalogue uses: product photos and category pictures (same folder). */
+function usedPhotos(products: readonly Product[], categories: readonly CategoryDef[] = []): Set<string> {
   const keys = new Set<string>();
-  for (const product of products) {
-    const key = photoKeyFromImage(product.image);
+  for (const item of [...products, ...categories]) {
+    const key = item.image ? photoKeyFromImage(item.image) : null;
     if (key) keys.add(key);
   }
   return keys;
@@ -86,18 +87,25 @@ function usedPhotos(products: Product[]): Set<string> {
  * Ids of products whose photo is a new reference (not in `current`) into this bucket but no longer
  * exists (e.g. it was cleaned up after another save). Saving such a product would show a broken image.
  */
-export async function findMissingPhotos(bucket: R2Bucket, products: Product[], current: StoredCatalog | null): Promise<string[]> {
-  const known = usedPhotos(current?.products ?? []);
+export async function findMissingPhotos(
+  bucket: R2Bucket,
+  products: readonly Product[],
+  current: StoredCatalog | null,
+  categories: readonly CategoryDef[] = []
+): Promise<string[]> {
+  const known = usedPhotos(current?.products ?? [], current?.categories ?? []);
   const toCheck: { id: string; key: string }[] = [];
-  for (const product of products) {
+  // Category pictures are reported as "category:<id>".
+  const items = [...products.map((p) => ({ id: p.id, image: p.image })), ...categories.map((c) => ({ id: `category:${c.id}`, image: c.image ?? "" }))];
+  for (const { id, image } of items) {
     // No photo yet (image "", e.g. pasted in bulk), a bundled /assets/ photo or an https URL: nothing to check.
-    if (!product.image.startsWith(MEDIA_PATH)) continue;
-    const key = photoKeyFromImage(product.image);
+    if (!image.startsWith(MEDIA_PATH)) continue;
+    const key = photoKeyFromImage(image);
     if (!key) {
-      toCheck.push({ id: product.id, key: "" }); // a /media/ path that can never exist
+      toCheck.push({ id, key: "" }); // a /media/ path that can never exist
       continue;
     }
-    if (!known.has(key)) toCheck.push({ id: product.id, key });
+    if (!known.has(key)) toCheck.push({ id, key });
   }
   const missing = await Promise.all(toCheck.map(async ({ id, key }) => (key && (await bucket.head(key)) ? null : id)));
   return missing.filter((id): id is string => id !== null);
@@ -119,10 +127,14 @@ async function listAll(bucket: R2Bucket, prefix: string): Promise<R2Object[]> {
  * right away; uploads that were never saved only after a grace period, so a photo uploaded while a
  * product is still being edited in another tab is not lost. Best effort: failures are only logged.
  */
-export async function cleanupAfterSave(bucket: R2Bucket, previous: Product[], saved: StoredCatalog): Promise<void> {
+export async function cleanupAfterSave(
+  bucket: R2Bucket,
+  previous: { products: readonly Product[]; categories: readonly CategoryDef[] },
+  saved: StoredCatalog
+): Promise<void> {
   try {
-    const before = usedPhotos(previous);
-    const now = usedPhotos(saved.products);
+    const before = usedPhotos(previous.products, previous.categories);
+    const now = usedPhotos(saved.products, saved.categories);
     const cutoff = Date.now() - UNSAVED_UPLOAD_GRACE_MS;
     const doomed = (await listAll(bucket, PHOTOS_PREFIX))
       .filter((object) => !now.has(object.key) && (before.has(object.key) || object.uploaded.getTime() < cutoff))

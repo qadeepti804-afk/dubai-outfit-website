@@ -5,9 +5,9 @@
 export const es = {
   locale: "es-MX",
   meta: {
-    title: "Dubai Outfits · Kurtis y blusas bordadas a mano para todo México",
+    title: "Kurtis y ropa de la India en CDMX · Mayoreo y menudeo | Dubai Outfits",
     description:
-      "Kurtis y blusas bordadas a mano con diseños florales. Envío gratis desde $1,000 en la Ciudad de México y cambios en 7 días.",
+      "Kurtis bordados, vestidos, pijamas y ropa interior de la India. Mayoreo desde 6 piezas y menudeo. Cerca del Metro Lagunilla, Tepito, CDMX. Envíos a todo México.",
   },
 
   a11y: {
@@ -157,7 +157,7 @@ export const es = {
     titleLead: "Piezas que todas ",
     titleAccent: "quieren llevar.",
     description: "Bordados florales hechos a mano, siluetas cómodas y colores pensados para cada ocasión.",
-    all: "Todas",
+    all: "Destacados",
     pieces: (n: number) => (n === 1 ? "1 pieza" : `${n} piezas`),
     colors: (n: number) => (n === 1 ? "1 color" : `${n} colores`),
     photoSoon: "Foto pronto",
@@ -418,9 +418,9 @@ export type Copy = typeof es;
 export const en: Copy = {
   locale: "en-US",
   meta: {
-    title: "Dubai Outfits · Hand-embroidered kurtis and blouses across Mexico",
+    title: "Indian kurtis and clothing in Mexico City · Wholesale and retail | Dubai Outfits",
     description:
-      "Hand-embroidered kurtis and blouses with floral designs. Free shipping over $1,000 in Mexico City and 7-day returns.",
+      "Embroidered kurtis, dresses, nightwear and undergarments from India. Wholesale from 6 pieces and retail. Near Lagunilla Metro, Tepito, Mexico City. Shipping across Mexico.",
   },
 
   a11y: {
@@ -570,7 +570,7 @@ export const en: Copy = {
     titleLead: "Pieces everyone ",
     titleAccent: "wants to wear.",
     description: "Hand-embroidered florals, comfortable silhouettes, and colors chosen for every occasion.",
-    all: "All",
+    all: "Featured",
     pieces: (n: number) => (n === 1 ? "1 piece" : `${n} pieces`),
     colors: (n: number) => (n === 1 ? "1 color" : `${n} colors`),
     photoSoon: "Photo coming soon",

@@ -28,6 +28,11 @@ export type CategoryDef = {
   id: string;
   name: Localized;
   sizes: SizeRule;
+  /**
+   * The category's own tile picture on the home page (uploaded in the admin, e.g. a collage of its pieces):
+   * a site path (/media/products/…) or an https URL. Missing = the built-in cover, else its first product photo.
+   */
+  image?: string;
 };
 
 /** A category id (CategoryDef.id). Any string: categories are created by the owner. */
@@ -70,6 +75,11 @@ export function cloneCategories(list: readonly CategoryDef[]): CategoryDef[] {
   return list.map((category) => ({ ...category, name: { ...category.name } }));
 }
 
+/** Whether a product shows in the home page's first view ("Destacados"); otherwise it is only inside its category. */
+export function onHomePage(product: Pick<Product, "onHome">): boolean {
+  return product.onHome !== false;
+}
+
 /* ───────────────────────── Products ───────────────────────── */
 
 /** Sizes the admin can offer; a product lists a subset in this order. */
@@ -104,6 +114,11 @@ export type Product = {
   image: string;
   imageAlt: Localized;
   description: Localized;
+  /**
+   * false = only inside its category, not in the home page's first view. The owner picks what the home page
+   * shows; products added in the admin since 2026-12-18 start as false. Missing (older products) = shown.
+   */
+  onHome?: boolean;
 };
 
 /**
@@ -213,7 +228,13 @@ export function sanitizeCategory(input: unknown): Result<CategoryDef> {
   const name = cleanLocalized(input.name, LIMITS.categoryName);
   if (!name.es) return { ok: false, error: `category ${id}: name is required` };
   const sizes = SIZE_RULES.includes(input.sizes as SizeRule) ? (input.sizes as SizeRule) : "required";
-  return { ok: true, value: { id, name, sizes } };
+  const category: CategoryDef = { id, name, sizes };
+  const image = cleanText(input.image, 1000);
+  if (image) {
+    if (!isSafeImageUrl(image)) return { ok: false, error: `category ${id}: image must be a site path or an https URL` };
+    category.image = image;
+  }
+  return { ok: true, value: category };
 }
 
 /** Validate the category list: 1 to maxCategories, unique ids, unique Spanish names (ignoring case and accents). */
@@ -273,6 +294,8 @@ export function sanitizeProduct(input: unknown, categories: readonly CategoryDef
     description: cleanLocalized(input.description, LIMITS.description),
   };
   if (!product.imageAlt.es) product.imageAlt = { ...name };
+
+  if (input.onHome === false) product.onHome = false;
 
   const imageKey = cleanText(input.imageKey, LIMITS.idLength);
   if (imageKey && /^[a-z0-9-]+$/.test(imageKey)) product.imageKey = imageKey;

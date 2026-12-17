@@ -1,0 +1,7 @@
+# Dubai Outfits: the shop is open to search engines; the admin panel and its API are not.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+
+Sitemap: https://dubaioutfits.net/sitemap.xml

@@ -228,6 +228,8 @@ export function bulkProducts(
       image: "",
       imageAlt: { es: line.name, en: line.name },
       description: { es: "", en: "" },
+      // Like the form: new pieces only appear inside their category until the owner puts them on the main page.
+      onHome: false,
     };
     if (line.price !== undefined) product.price = line.price;
     if (line.wholesalePrice !== undefined) product.wholesalePrice = line.wholesalePrice;

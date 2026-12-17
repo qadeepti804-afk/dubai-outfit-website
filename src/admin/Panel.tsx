@@ -7,6 +7,7 @@ import {
   DEFAULT_CATEGORIES,
   LIMITS,
   makeCategoryId,
+  onHomePage,
   sanitizeCatalogData,
   type CatalogData,
   type CategoryDef,
@@ -239,6 +240,20 @@ export function Panel({ onUnauthorized, onLoggedOut, authEpoch }: Props) {
     return outcome;
   };
 
+  /** The list's quick switch: on / off the main page, saved at once (shown right away, undone if the save fails). */
+  const toggleHome = (product: Product) => {
+    if (saving) return;
+    const current = dataRef.current;
+    const list = current.products.map((p) => {
+      if (p.id !== product.id) return p;
+      const next = { ...p };
+      if (onHomePage(p)) next.onHome = false;
+      else delete next.onHome;
+      return next;
+    });
+    void commit({ ...current, products: list }, t.toast.saved, { optimistic: true });
+  };
+
   const move = (index: number, delta: -1 | 1) => {
     const target = index + delta;
     const list = [...dataRef.current.products];
@@ -306,15 +321,18 @@ export function Panel({ onUnauthorized, onLoggedOut, authEpoch }: Props) {
       showToast("error", t.categoriesTab.form.nameTaken);
       return "failed";
     }
+    const { image, ...rest } = values;
     const category: CategoryDef = original
-      ? { ...original, ...values }
-      : { id: makeCategoryId(values.name.es, current.categories.map((c) => c.id)), ...values };
+      ? { ...original, ...rest }
+      : { id: makeCategoryId(values.name.es, current.categories.map((c) => c.id)), ...rest };
+    if (image) category.image = image;
+    else delete category.image;
     // New categories go last; the owner can move them up.
     const list = original
       ? current.categories.map((c) => (c.id === category.id ? category : c))
       : [...current.categories, category];
     // A product in a category switched to "no sizes" loses its sizes here (sanitizeCatalogData), which is intended.
-    const outcome = await commit({ ...current, categories: list }, t.toast.saved, { ownConflict: true });
+    const outcome = await commit({ ...current, categories: list }, t.toast.saved, { ownConflict: true, fromForm: true });
     if (outcome === "ok") {
       closeEditorNow();
     } else if (outcome === "conflict") {
@@ -604,6 +622,7 @@ export function Panel({ onUnauthorized, onLoggedOut, authEpoch }: Props) {
                 onAddMany={openBulk}
                 onEdit={(product) => openEditor(product)}
                 onDelete={setToDelete}
+                onToggleHome={toggleHome}
                 onMove={move}
               />
             )}
@@ -663,6 +682,7 @@ export function Panel({ onUnauthorized, onLoggedOut, authEpoch }: Props) {
                 productCount={editor.category ? products.filter((p) => p.category === editor.category?.id).length : 0}
                 titleId={sheetTitleId}
                 onSave={(values) => saveCategory(values, editor.category)}
+                onUploadError={reportError}
                 onRequestClose={requestCloseEditor}
                 onDirtyChange={onDirtyChange}
                 onBusyChange={onBusyChange}

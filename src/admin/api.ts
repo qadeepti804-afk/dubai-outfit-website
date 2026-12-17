@@ -98,7 +98,8 @@ export async function saveCatalog(data: CatalogData, baseUpdatedAt: string | nul
   const response = await request("/api/admin/catalog", {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-    body: JSON.stringify({ products: data.products, categories: data.categories, sale: data.sale, baseUpdatedAt }),
+    // schema 3 (2026-12-18): this page knows the home-page switch and category pictures (see worker/index.ts).
+    body: JSON.stringify({ products: data.products, categories: data.categories, sale: data.sale, baseUpdatedAt, schema: 3 }),
   });
   return toCatalogState(await readJson(response));
 }

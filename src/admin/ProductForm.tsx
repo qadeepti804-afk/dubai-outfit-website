@@ -7,6 +7,7 @@ import {
   makeProductId,
   normalizeName,
   offeredSizes,
+  onHomePage,
   SIZE_OPTIONS,
   sizeRuleFor,
   type CategoryDef,
@@ -41,6 +42,8 @@ type Draft = {
   descriptionEn: string;
   altEs: string;
   altEn: string;
+  /** Shown in the home page's first view; new products start off (they only appear in their category). */
+  onHome: boolean;
 };
 
 type FieldKey = "photo" | "nameEs" | "price" | "wholesale" | "category" | "sizes" | "colors";
@@ -85,6 +88,7 @@ function initialDraft(product: Product | null, categories: readonly CategoryDef[
       descriptionEn: "",
       altEs: "",
       altEn: "",
+      onHome: false,
     };
   }
   const presetIndex = product.badge ? BADGE_PRESETS.findIndex((b) => b.es === product.badge?.es) : -1;
@@ -102,6 +106,7 @@ function initialDraft(product: Product | null, categories: readonly CategoryDef[
     descriptionEn: ownEnglish(product.description.es, product.description.en),
     altEs: product.imageAlt.es === product.name.es ? "" : product.imageAlt.es,
     altEn: ownEnglish(product.imageAlt.es, product.imageAlt.en),
+    onHome: onHomePage(product),
   };
 }
 
@@ -295,6 +300,7 @@ export function ProductForm({
     };
     if (price !== undefined) next.price = price;
     if (wholesale !== undefined) next.wholesalePrice = wholesale;
+    if (!draft.onHome) next.onHome = false;
     next.sizes = rule === "none" ? [] : SIZE_OPTIONS.filter((s) => draft.sizes.includes(s));
     if (colors.length > 0) next.colors = [...colors];
     if (draft.badge === "keep" && product?.badge) next.badge = { ...product.badge };
@@ -501,6 +507,39 @@ export function ProductForm({
               </label>
             ))}
           </ChipGroup>
+
+          {/* Main page: off = only inside its category (new products start off). */}
+          <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-white px-4 py-3.5">
+            <div className="min-w-0">
+              <p id={`${uid}-home-label`} className="text-[15px] font-bold text-ink">
+                {t.form.homeLabel}
+              </p>
+              <p id={`${uid}-home-hint`} className={field.hint}>
+                {t.form.homeHint}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={draft.onHome}
+              aria-labelledby={`${uid}-home-label`}
+              aria-describedby={`${uid}-home-hint`}
+              onClick={() => set("onHome", !draft.onHome)}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full py-1 pl-3 pr-1 text-sm font-bold text-ink transition-colors hover:bg-tint"
+            >
+              <span aria-hidden="true">{draft.onHome ? t.form.homeOn : t.form.homeOff}</span>
+              <span
+                aria-hidden="true"
+                className={`relative h-8 w-14 rounded-full transition-colors duration-200 motion-reduce:transition-none ${draft.onHome ? "bg-brand" : "bg-line"}`}
+              >
+                <span
+                  className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-sm transition-transform duration-200 motion-reduce:transition-none ${
+                    draft.onHome ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
 
           {/* Sizes follow the category's rule (optional e.g. for one-size stoles, hidden for "no sizes") */}
           {rule !== "none" && (

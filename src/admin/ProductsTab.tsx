@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowUp, ImageOff, ListPlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Home, ImageOff, ListPlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { productPhoto } from "../data/images";
-import { offeredSizes, type CategoryDef, type Product } from "../lib/catalog";
+import { offeredSizes, onHomePage, type CategoryDef, type Product } from "../lib/catalog";
 import { ease } from "../lib/motion";
 import { categoryLabel, formatMoney, localText, productMatches, searchTerms } from "./helpers";
 import { useAdminI18n } from "./i18n";
@@ -20,12 +20,27 @@ type Props = {
   onAddMany: () => void;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
+  /** Turns "on the main page" on or off for one product (saved at once). */
+  onToggleHome: (product: Product) => void;
   /** `index` is the product's place in the whole list. */
   onMove: (index: number, delta: -1 | 1) => void;
 };
 
 /** "Productos": the list in shop order, a search box, and the add buttons. */
-export function ProductsTab({ status, onRetry, products, categories, saving, notice, onAdd, onAddMany, onEdit, onDelete, onMove }: Props) {
+export function ProductsTab({
+  status,
+  onRetry,
+  products,
+  categories,
+  saving,
+  notice,
+  onAdd,
+  onAddMany,
+  onEdit,
+  onDelete,
+  onToggleHome,
+  onMove,
+}: Props) {
   const { t, lang } = useAdminI18n();
   const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -56,7 +71,12 @@ export function ProductsTab({ status, onRetry, products, categories, saving, not
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-[2.1rem] leading-[1.1] text-ink sm:text-[2.6rem]">{t.list.title}</h1>
-          {ready && <p className="mt-2 text-[15px] font-bold text-ink">{t.list.count(products.length)}</p>}
+          {ready && (
+            <p className="mt-2 text-[15px] font-bold text-ink">
+              {t.list.count(products.length)}
+              <span className="font-normal text-muted"> · {t.list.onHomeCount(products.filter(onHomePage).length)}</span>
+            </p>
+          )}
           <p className="text-[15px] text-muted">{t.list.orderHint}</p>
         </div>
         <div className="hidden gap-2 sm:flex">
@@ -203,6 +223,21 @@ export function ProductsTab({ status, onRetry, products, categories, saving, not
                           {localText(product.badge, lang)}
                         </span>
                       )}
+                      {/* Quick switch: the owner picks what the main page shows without opening the form. */}
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={onHomePage(product)}
+                        aria-label={t.list.homeSwitchLabel(name)}
+                        onClick={() => onToggleHome(product)}
+                        disabled={saving}
+                        className={`mt-2 flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-bold transition-colors disabled:opacity-50 ${
+                          onHomePage(product) ? "border-brand bg-tint text-brand-deep" : "border-line text-muted hover:border-brand/40"
+                        }`}
+                      >
+                        <Home className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t.list.homeSwitch}: {onHomePage(product) ? t.list.homeYes : t.list.homeNo}
+                      </button>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">

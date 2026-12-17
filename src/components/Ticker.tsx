@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { onHomePage } from "../lib/catalog";
 import {
   motion,
   useAnimationFrame,
@@ -78,7 +79,9 @@ export default function Ticker() {
   const { products, ready } = useCatalog();
   // Until the catalogue is known the row keeps its height but stays invisible, so no removed piece shows.
   const shown = ready && products.length > 0;
-  const names = fillStrip((shown ? products : builtInProducts).map((product) => L(product.name)));
+  // The main page names only the pieces the owner put on it (all of them when none is picked yet).
+  const featured = products.filter(onHomePage);
+  const names = fillStrip((shown ? (featured.length > 0 ? featured : products) : builtInProducts).map((product) => L(product.name)));
 
   return (
     <div aria-hidden="true" className="relative overflow-hidden border-b border-line bg-paper pb-5 pt-9 sm:pb-6 sm:pt-10">
