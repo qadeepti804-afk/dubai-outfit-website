@@ -7,7 +7,7 @@ export const es = {
   meta: {
     title: "Dubai Outfits · Kurtis y blusas bordadas a mano para todo México",
     description:
-      "Kurtis y blusas bordadas a mano con diseños florales. Envío gratis desde $1,000 en la Ciudad de México y cambios en 30 días.",
+      "Kurtis y blusas bordadas a mano con diseños florales. Envío gratis desde $1,000 en la Ciudad de México y cambios en 7 días.",
   },
 
   a11y: {
@@ -87,7 +87,7 @@ export const es = {
     body: "Kurtis de algodón suave con bordados florales hechos a mano. Cómodos para la oficina, elegantes para la fiesta y listos para cualquier día del año.",
     ctaPrimary: "Comprar la colección",
     ctaSecondary: "Ver la galería",
-    assurances: ["Pago en OXXO", "Envío gratis desde $1,000", "Cambios en 30 días"],
+    assurances: ["Pago en OXXO", "Envío gratis desde $1,000", "Cambios en 7 días"],
     trustStrong: "+12,000 clientas",
     trustRest: " ya lucen Dubai Outfits",
     addToBag: "Agregar a la bolsa",
@@ -101,14 +101,14 @@ export const es = {
       { to: 12000, decimals: 0, suffix: "+", label: "kurtis vendidos en todo México" },
       { to: 4.9, decimals: 1, suffix: " / 5", label: "calificación promedio de clientas" },
       { to: 48, decimals: 0, suffix: " h", label: "para despachar tu pedido" },
-      { to: 30, decimals: 0, suffix: " días", label: "para cambios sin costo" },
+      { to: 7, decimals: 0, suffix: " días", label: "para cambios sin costo" },
     ],
     marquee: [
       "Bordado a mano",
       "Algodón premium",
       "Envío a todo México",
       "Envío en 48 h",
-      "Cambios en 30 días",
+      "Cambios en 7 días",
       "Piezas numeradas",
     ],
     regionLabel: "Cifras de confianza",
@@ -188,7 +188,7 @@ export const es = {
     addPieces: (n: number) => (n === 1 ? "Agregar 1 pieza al pedido" : `Agregar ${n} piezas al pedido`),
     adding: "Agregando…",
     added: "¡Agregado!",
-    shipping: "Envío gratis en la CDMX desde $1,000. Cambios en 30 días.",
+    shipping: "Envío gratis en la CDMX desde $1,000. Cambios en 7 días.",
     buyNowMin: (min: number) => `Para pedir directo por WhatsApp elige al menos ${min} piezas, o agrégalas al pedido y combina tallas y colores.`,
     /** `details` is bag.lineDetails(size, color); may be empty. */
     addedToast: (name: string, details: string, qty: number, wholesale: boolean) => {
@@ -218,7 +218,7 @@ export const es = {
       },
       {
         title: "Compra con total confianza",
-        text: "Pago seguro, cambios en 30 días y garantía contra defectos de fabricación.",
+        text: "Pago seguro, cambios en 7 días y garantía contra defectos de fabricación.",
       },
       {
         title: "Paga a tu manera",
@@ -272,7 +272,7 @@ export const es = {
       },
       {
         q: "¿Puedo cambiar o devolver mi compra?",
-        a: "Sí. Tienes 30 días desde la entrega para cambios o devoluciones, siempre que la prenda esté sin uso y con sus etiquetas originales.",
+        a: "Sí. Tienes 7 días desde la entrega para cambios o devoluciones, siempre que la prenda esté sin uso y con sus etiquetas originales.",
       },
       {
         q: "¿Qué formas de pago aceptan?",
@@ -352,7 +352,7 @@ export const es = {
       "Preguntas frecuentes",
     ],
     hours: "Lunes a sábado, 10:00 – 19:00 h",
-    location: "Ciudad de México. Enviamos a todo el país.",
+    location: "Cerca del Metro Lagunilla, Tepito, Col. Morelos, 06200 Ciudad de México, CDMX. Enviamos a todo el país.",
     whatsapp: "WhatsApp: +52 56 5552 3049",
     copyright: "© 2026 Dubai Outfits. Hecho con orgullo en México.",
     backToTop: "Volver arriba",
@@ -420,7 +420,7 @@ export const en: Copy = {
   meta: {
     title: "Dubai Outfits · Hand-embroidered kurtis and blouses across Mexico",
     description:
-      "Hand-embroidered kurtis and blouses with floral designs. Free shipping over $1,000 in Mexico City and 30-day returns.",
+      "Hand-embroidered kurtis and blouses with floral designs. Free shipping over $1,000 in Mexico City and 7-day returns.",
   },
 
   a11y: {
@@ -500,7 +500,7 @@ export const en: Copy = {
     body: "Soft cotton kurtis with hand-embroidered florals. Comfortable for the office, elegant for a night out, and ready for any day of the year.",
     ctaPrimary: "Shop the collection",
     ctaSecondary: "View the lookbook",
-    assurances: ["Pay with OXXO", "Free shipping over $1,000", "30-day returns"],
+    assurances: ["Pay with OXXO", "Free shipping over $1,000", "7-day returns"],
     trustStrong: "+12,000 customers",
     trustRest: " already wear Dubai Outfits",
     addToBag: "Add to bag",
@@ -514,14 +514,14 @@ export const en: Copy = {
       { to: 12000, decimals: 0, suffix: "+", label: "kurtis sold across Mexico" },
       { to: 4.9, decimals: 1, suffix: " / 5", label: "average rating from customers" },
       { to: 48, decimals: 0, suffix: " h", label: "to dispatch your order" },
-      { to: 30, decimals: 0, suffix: " days", label: "for free returns" },
+      { to: 7, decimals: 0, suffix: " days", label: "for free returns" },
     ],
     marquee: [
       "Hand embroidered",
       "Premium cotton",
       "Shipping across Mexico",
       "Ships in 48 h",
-      "30-day returns",
+      "7-day returns",
       "Numbered pieces",
     ],
     regionLabel: "Trust figures",
@@ -601,7 +601,7 @@ export const en: Copy = {
     addPieces: (n: number) => (n === 1 ? "Add 1 piece to the order" : `Add ${n} pieces to the order`),
     adding: "Adding…",
     added: "Added!",
-    shipping: "Free shipping in Mexico City over $1,000. 30-day returns.",
+    shipping: "Free shipping in Mexico City over $1,000. 7-day returns.",
     buyNowMin: (min: number) => `To order straight on WhatsApp pick at least ${min} pieces, or add them to the order and mix sizes and colors.`,
     /** `details` is bag.lineDetails(size, color); may be empty. */
     addedToast: (name: string, details: string, qty: number, wholesale: boolean) => {
@@ -631,7 +631,7 @@ export const en: Copy = {
       },
       {
         title: "Shop with total confidence",
-        text: "Secure payment, 30-day returns, and a warranty against manufacturing defects.",
+        text: "Secure payment, 7-day returns, and a warranty against manufacturing defects.",
       },
       {
         title: "Pay your way",
@@ -685,7 +685,7 @@ export const en: Copy = {
       },
       {
         q: "Can I exchange or return my purchase?",
-        a: "Yes. You have 30 days from delivery to exchange or return, as long as the garment is unworn and has its original tags.",
+        a: "Yes. You have 7 days from delivery to exchange or return, as long as the garment is unworn and has its original tags.",
       },
       {
         q: "What payment methods do you accept?",
@@ -764,7 +764,7 @@ export const en: Copy = {
       "Frequently asked questions",
     ],
     hours: "Monday to Saturday, 10:00 – 19:00",
-    location: "Mexico City. We ship nationwide.",
+    location: "Near Lagunilla Metro station, Tepito, Col. Morelos, 06200 Mexico City, CDMX. We ship nationwide.",
     whatsapp: "WhatsApp: +52 56 5552 3049",
     copyright: "© 2026 Dubai Outfits. Proudly made in Mexico.",
     backToTop: "Back to top",

@@ -21,7 +21,7 @@ export type Testimonial = {
 
 export const brand = {
   name: "Dubai Outfits",
-  email: "hola@dubaioutfits.mx",
+  email: "hola@dubaioutfits.net",
   whatsappNumber: "525655523049",
 };
 
