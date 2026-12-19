@@ -28,7 +28,9 @@ const letter: Variants = {
 function Wordmark() {
   return (
     // Extra bottom space on phones keeps the floating WhatsApp button off the letters.
-    <div aria-hidden="true" className="relative overflow-hidden px-4 pb-24 pt-8 sm:px-6 sm:pb-10 lg:px-8">
+    // translate="no": the name is split into single letters, which browser translation (Chrome's "Translate
+    // to English") would otherwise turn into words ("O" -> "EITHER").
+    <div aria-hidden="true" translate="no" className="notranslate relative overflow-hidden px-4 pb-24 pt-8 sm:px-6 sm:pb-10 lg:px-8">
       <SewnFlower
         trigger="view"
         delay={500}
