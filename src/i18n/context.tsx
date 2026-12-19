@@ -42,6 +42,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Keep <html lang> and the document title in sync with the active language.
   useEffect(() => {
     document.documentElement.lang = lang === "es" ? "es-MX" : "en-US";
+    // A collection page sets its own title and description (CollectionPage).
+    if (window.location.pathname.startsWith("/coleccion/")) return;
     document.title = lang === "es" ? copy.es.meta.title : copy.en.meta.title;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", lang === "es" ? copy.es.meta.description : copy.en.meta.description);

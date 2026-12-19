@@ -1,11 +1,11 @@
-import { BadgePercent, LayoutGrid, Shirt, type LucideIcon } from "lucide-react";
+import { BadgePercent, LayoutGrid, ReceiptText, Shirt, type LucideIcon } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 import { useAdminI18n } from "./i18n";
 
-export type TabId = "products" | "categories" | "sale";
-export const TAB_IDS: readonly TabId[] = ["products", "categories", "sale"];
+export type TabId = "products" | "categories" | "sale" | "orders";
+export const TAB_IDS: readonly TabId[] = ["products", "categories", "sale", "orders"];
 
-const ICONS: Record<TabId, LucideIcon> = { products: Shirt, categories: LayoutGrid, sale: BadgePercent };
+const ICONS: Record<TabId, LucideIcon> = { products: Shirt, categories: LayoutGrid, sale: BadgePercent, orders: ReceiptText };
 
 export const tabId = (base: string, tab: TabId) => `${base}-tab-${tab}`;
 export const panelId = (base: string, tab: TabId) => `${base}-panel-${tab}`;
@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * The panel's three sections as a segmented control that stays under the header while scrolling.
+ * The panel's four sections as a segmented control that stays under the header while scrolling.
  * Real ARIA tabs: arrow keys, Home and End move between them (automatic activation).
  */
 export function SectionTabs({ idBase, active, onChange, saleLive }: Props) {

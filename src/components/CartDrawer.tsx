@@ -8,6 +8,7 @@ import { productPhoto } from "../data/images";
 import { useI18n } from "../i18n/context";
 import { ease } from "../lib/motion";
 import { bagTotal, formatPrice, orderLink, orderMessage, resolveBag, wholesaleShortfall, type BagLine } from "../lib/order";
+import { existingOrderCode, orderCodeFor, saveOrder } from "../lib/orderSave";
 import { MAX_QTY, WHOLESALE_MIN_QTY } from "../lib/pricing";
 import { lockScroll } from "../lib/scrollLock";
 import { LinkButton } from "./ui/Button";
@@ -80,7 +81,10 @@ export default function CartDrawer() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const copyOrder = async () => {
     if (!pricesCurrent()) return; // a sale just ended: let the new prices show first
-    setCopyState((await copyText(orderMessage(lines, t, L, { mode, sale }))) ? "copied" : "failed");
+    const code = orderCodeFor(mode, items);
+    const copied = await copyText(orderMessage(lines, t, L, { mode, sale }, code));
+    if (copied) saveOrder(code, mode, items); // for the shop's order list; WhatsApp stays the real order
+    setCopyState(copied ? "copied" : "failed");
   };
   useEffect(() => {
     if (copyState === "idle") return;
@@ -178,7 +182,7 @@ export default function CartDrawer() {
                 </span>
                 <p className="mt-2 font-display text-2xl">{wholesale ? t.bag.emptyWholesale : t.bag.empty}</p>
                 <p className="max-w-xs text-sm text-muted">{wholesale ? t.bag.emptyHintWholesale(WHOLESALE_MIN_QTY) : t.bag.emptyHint}</p>
-                <LinkButton href="#coleccion" onClick={closeBag} className="mt-4">
+                <LinkButton href="/#coleccion" onClick={closeBag} className="mt-4">
                   {t.bag.emptyCta}
                 </LinkButton>
               </div>
@@ -331,10 +335,18 @@ export default function CartDrawer() {
                       </button>
                     ) : (
                       <a
-                        href={orderLink(lines, t, L, { mode, sale })}
-                        // A sale that ended while the phone slept: show the new prices instead of sending old ones.
+                        href={orderLink(lines, t, L, { mode, sale }, existingOrderCode(mode, items))}
                         onClick={(event) => {
-                          if (!pricesCurrent()) event.preventDefault();
+                          // A sale that ended while the phone slept: show the new prices instead of sending old ones.
+                          if (!pricesCurrent()) {
+                            event.preventDefault();
+                            return;
+                          }
+                          // The order number goes into the message (set before the browser follows the link),
+                          // and the order is saved for the shop's list in the background.
+                          const code = orderCodeFor(mode, items);
+                          event.currentTarget.href = orderLink(lines, t, L, { mode, sale }, code);
+                          saveOrder(code, mode, items);
                         }}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -9,9 +9,10 @@ const Ctx = createContext<AdminI18n | null>(null);
 
 function readStoredLang(): AdminLang {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "es";
+    // English unless Spanish was picked on this device: the owners read English (2026-12-19).
+    return window.localStorage.getItem(STORAGE_KEY) === "es" ? "es" : "en";
   } catch {
-    return "es";
+    return "en";
   }
 }
 

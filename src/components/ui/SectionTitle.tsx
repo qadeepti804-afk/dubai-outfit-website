@@ -10,16 +10,18 @@ type SectionTitleProps = {
   description?: ReactNode;
   tone?: "light" | "dark";
   className?: string;
+  /** h1 on a page whose main heading this is (a collection page); h2 for home-page sections. */
+  as?: "h1" | "h2";
 };
 
 /** Title slides in word by word, a short stitch sews itself underneath, then the description rises. */
-export function SectionTitle({ id, title, description, tone = "light", className }: SectionTitleProps) {
+export function SectionTitle({ id, title, description, tone = "light", className, as = "h2" }: SectionTitleProps) {
   const dark = tone === "dark";
 
   return (
     <div className={cn("max-w-2xl", className)}>
       <MaskText
-        as="h2"
+        as={as}
         id={id}
         text={title}
         className={cn("font-display text-[2.25rem] leading-[1.1] sm:text-5xl", dark ? "text-white" : "text-ink")}

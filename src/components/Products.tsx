@@ -5,73 +5,34 @@ import { useCatalog } from "../context/CatalogContext";
 import { usePricing } from "../context/PricingContext";
 import { whatsappFor } from "../data/content";
 import { productPhoto } from "../data/images";
-import coverAll from "../assets/categories/todas.webp";
-import coverKurti from "../assets/products/10-kurti-carmesi-dorado.webp";
+import coverKurti from "../assets/lookbook-4.jpg";
 import coverDresses from "../assets/products/14-vestido-cobalto-rosa.webp";
 import coverUndergarments from "../assets/products/17-brasier-algodon.webp";
 import coverNightwear from "../assets/products/18-pijama-chal-invierno.webp";
 import { useI18n } from "../i18n/context";
-import { onHomePage, type Category, type CategoryDef, type Product } from "../lib/catalog";
+import { onHomePage, type CategoryDef, type Product } from "../lib/catalog";
 import { ease, inViewOnce, prefersReducedMotion } from "../lib/motion";
 import { WHOLESALE_MIN_QTY } from "../lib/pricing";
+import { collectionPath } from "../lib/router";
 import { cn } from "../utils/cn";
 import { ModeSwitch } from "./ModeSwitch";
 import { LinkButton } from "./ui/Button";
 import { PhotoSoon } from "./ui/PhotoSoon";
 import { Price } from "./ui/Price";
 import { Reveal } from "./ui/Reveal";
+import { ScrollRow } from "./ui/ScrollRow";
 import { SectionTitle } from "./ui/SectionTitle";
 import ProductViewer from "./ProductViewer";
 
 export default function Products() {
-  const { t, L, locale } = useI18n();
-  const { products, categories, ready } = useCatalog();
-  const { mode } = usePricing();
-  const [filter, setFilter] = useState<Category>("Todas");
+  const { t } = useI18n();
+  const { products, ready } = useCatalog();
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const closeViewer = useCallback(() => setActiveProduct(null), []);
+  const categoryNames = useCategoryNames();
 
-  const counts = useMemo(() => {
-    const byCategory = new Map<string, number>();
-    for (const product of products) byCategory.set(product.category, (byCategory.get(product.category) ?? 0) + 1);
-    return byCategory;
-  }, [products]);
-
-  /** The pieces the owner put on the main page (the first view); everything else is only inside its category. */
+  /** The pieces the owner put on the main page; everything else is only on its collection's page. */
   const featured = useMemo(() => products.filter(onHomePage), [products]);
-
-  /**
-   * "Destacados" (the main page's pieces) first, then the owner's categories in shop order. A category without
-   * pieces yet (made in the admin before adding any) gets no tile: it would only open an empty grid. It appears
-   * with its first piece. With nothing on the main page, the first category opens instead.
-   */
-  const tiles = useMemo(
-    () => [
-      ...(featured.length > 0 ? [{ id: "Todas", label: t.products.all, count: featured.length, cover: coverAll as string | null }] : []),
-      ...categories
-        .filter((category) => (counts.get(category.id) ?? 0) > 0)
-        .map((category) => ({
-          id: category.id,
-          label: L(category.name),
-          count: counts.get(category.id) ?? 0,
-          cover: categoryCover(category, products),
-        })),
-    ],
-    [categories, counts, products, featured, t, L]
-  );
-  // Up to five tiles fill one row as before; more become a swipeable row on every screen size.
-  const manyTiles = tiles.length > 5;
-  const row = useTileRow(manyTiles, tiles.length);
-
-  // A category that was deleted or emptied while it was chosen (e.g. the saved catalogue arrived later) means the first tile.
-  const activeFilter: Category = tiles.some((tile) => tile.id === filter) ? filter : (tiles[0]?.id ?? "Todas");
-
-  const categoryNames = useMemo(() => new Map(categories.map((category) => [category.id, L(category.name)])), [categories, L]);
-
-  const visible = useMemo(
-    () => (activeFilter === "Todas" ? featured : products.filter((product) => product.category === activeFilter)),
-    [activeFilter, products, featured]
-  );
 
   return (
     <section id="coleccion" aria-labelledby="coleccion-title" className="py-16 sm:py-24">
@@ -79,113 +40,43 @@ export default function Products() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionTitle id="coleccion-title" title={t.products.eyebrow} description={t.products.description} />
           {/* Right under the title on phones, so wholesale buyers find it without scrolling past the pieces. */}
-          <Reveal delay={0.25} className="flex flex-col items-start gap-2 lg:items-end lg:pb-1">
-            <ModeSwitch />
-            <div aria-live="polite">
-              <AnimatePresence initial={false}>
-                {mode === "wholesale" && (
-                  <motion.p
-                    key="wholesale-note"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                    transition={{ duration: 0.3, ease }}
-                    className="text-sm font-medium text-muted"
-                  >
-                    {t.mode.note(WHOLESALE_MIN_QTY)}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </div>
-          </Reveal>
+          <ModeSwitchBlock />
         </div>
 
-        <Reveal delay={0.2} className="relative mt-10">
-          <div
-            ref={row.ref}
-            onScroll={row.update}
-            className={cn(
-              "-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-              manyTiles
-                ? "scroll-px-4 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
-                : "sm:mx-0 sm:overflow-visible sm:px-0"
-            )}
-          >
-            <div
-              role="group"
-              aria-label={t.a11y.filterBy}
-              className={cn("flex snap-x snap-mandatory gap-3", manyTiles ? "sm:gap-5" : "sm:grid sm:grid-cols-5 sm:gap-5")}
-            >
-              {tiles.map((tile) => (
-                <CategoryTile
-                  key={tile.id}
-                  label={tile.label}
-                  initial={Array.from(tile.label.trim())[0]?.toLocaleUpperCase(locale) ?? ""}
-                  count={tile.count}
-                  cover={tile.cover}
-                  active={tile.id === activeFilter}
-                  showCount={ready}
-                  onSelect={() => setFilter(tile.id)}
-                  className={manyTiles ? "sm:w-44 lg:w-48" : "sm:w-auto"}
-                />
-              ))}
-            </div>
-          </div>
-          {/*
-            The scrollbar is hidden and a mouse wheel only scrolls down, so from sm up a long row gets arrows
-            (only toward the side that has more). Phones swipe.
-          */}
-          {manyTiles && !row.atStart && (
-            <RowArrow direction={-1} label={t.a11y.prevCategories} onClick={() => row.scroll(-1)} />
-          )}
-          {manyTiles && !row.atEnd && (
-            <RowArrow direction={1} label={t.a11y.nextCategories} onClick={() => row.scroll(1)} />
-          )}
-        </Reveal>
+        {/* The collections: each tile opens that collection's own page. */}
+        <CollectionTiles className="mt-10" />
 
-        <ul
-          aria-label={t.products.regionLabel}
-          aria-busy={!ready}
-          className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4"
-        >
-          {/* Until the saved catalogue arrives, placeholders: a deleted piece must never flash on screen. */}
-          {!ready && Array.from({ length: SKELETON_CARDS }, (_, i) => <SkeletonCard key={i} />)}
-          {ready && (
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visible.map((product, i) => (
-                <motion.li
-                  key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.2 } }}
-                  viewport={inViewOnce}
-                  transition={{ duration: 0.75, ease, delay: (i % 4) * 0.08 }}
-                >
-                  <ProductCard product={product} categoryName={categoryNames.get(product.category) ?? ""} onOpen={setActiveProduct} />
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          )}
-        </ul>
-
-        <Reveal className="mt-16">
-          <div className="flex flex-col items-start gap-5 rounded-[2rem] bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div>
-              <p className="font-display text-2xl">{t.products.emptyTitle}</p>
-              <p className="mt-1 text-muted">{t.products.emptyBody}</p>
-            </div>
-            <LinkButton
-              href={whatsappFor(t.whatsappFab.message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0"
+        {/* The owner's picks, in one swipeable row under the collections. */}
+        {(!ready || featured.length > 0) && (
+          <div className="mt-12">
+            <h3 className="font-display text-2xl sm:text-[1.75rem]">{t.products.all}</h3>
+            <ScrollRow
+              className="mt-6"
+              label={t.products.regionLabel}
+              prevLabel={t.a11y.prevProducts}
+              nextLabel={t.a11y.nextProducts}
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {t.products.emptyCta}
-            </LinkButton>
+              {/* Until the saved catalogue arrives, placeholders: a deleted piece must never flash on screen. */}
+              {!ready &&
+                Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} className={SLIDE_WIDTH} />)}
+              {ready &&
+                featured.map((product, i) => (
+                  <motion.li
+                    key={product.id}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={inViewOnce}
+                    transition={{ duration: 0.75, ease, delay: (i % 4) * 0.08 }}
+                    className={SLIDE_WIDTH}
+                  >
+                    <ProductCard product={product} categoryName={categoryNames.get(product.category) ?? ""} onOpen={setActiveProduct} />
+                  </motion.li>
+                ))}
+            </ScrollRow>
           </div>
-        </Reveal>
+        )}
+
+        <AskOnWhatsApp className="mt-16" />
       </div>
 
       <ProductViewer product={activeProduct} onClose={closeViewer} />
@@ -193,7 +84,132 @@ export default function Products() {
   );
 }
 
-const SKELETON_CARDS = 8;
+/** One slide of the featured row: most of a phone screen (the next card peeks in), two on tablets, four on desktops. */
+const SLIDE_WIDTH = "w-[72%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]";
+
+/** Category id -> name in the visitor's language. */
+export function useCategoryNames() {
+  const { L } = useI18n();
+  const { categories } = useCatalog();
+  return useMemo(() => new Map(categories.map((category) => [category.id, L(category.name)])), [categories, L]);
+}
+
+/** The retail/wholesale switch with the wholesale minimum under it. */
+export function ModeSwitchBlock() {
+  const { t } = useI18n();
+  const { mode } = usePricing();
+  return (
+    <Reveal delay={0.25} className="flex flex-col items-start gap-2 lg:items-end lg:pb-1">
+      <ModeSwitch />
+      <div aria-live="polite">
+        <AnimatePresence initial={false}>
+          {mode === "wholesale" && (
+            <motion.p
+              key="wholesale-note"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.3, ease }}
+              className="text-sm font-medium text-muted"
+            >
+              {t.mode.note(WHOLESALE_MIN_QTY)}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+    </Reveal>
+  );
+}
+
+/** "Can't find your size or colour?" with a WhatsApp button. */
+export function AskOnWhatsApp({ className }: { className?: string }) {
+  const { t } = useI18n();
+  return (
+    <Reveal className={className}>
+      <div className="flex flex-col items-start gap-5 rounded-[2rem] bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p className="font-display text-2xl">{t.products.emptyTitle}</p>
+          <p className="mt-1 text-muted">{t.products.emptyBody}</p>
+        </div>
+        <LinkButton href={whatsappFor(t.whatsappFab.message)} target="_blank" rel="noopener noreferrer" className="shrink-0">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          {t.products.emptyCta}
+        </LinkButton>
+      </div>
+    </Reveal>
+  );
+}
+
+/**
+ * The row of collection tiles (the owner's categories in shop order, each with its picture and piece count).
+ * A category without pieces yet gets no tile: it would only open an empty page. `exclude` leaves one out
+ * (the collection page lists the others).
+ */
+export function CollectionTiles({ className, exclude }: { className?: string; exclude?: string }) {
+  const { t, L, locale } = useI18n();
+  const { products, categories, ready } = useCatalog();
+
+  const tiles = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    return categories
+      .filter((category) => category.id !== exclude && (counts.get(category.id) ?? 0) > 0)
+      .map((category) => ({
+        id: category.id,
+        label: L(category.name),
+        count: counts.get(category.id) ?? 0,
+        cover: categoryCover(category, products),
+      }));
+  }, [categories, products, exclude, L]);
+
+  // Up to five tiles fill one row (four columns for fewer, so tiles never turn huge); more become a swipeable
+  // row on every screen size.
+  const manyTiles = tiles.length > 5;
+  const row = useTileRow(manyTiles, tiles.length);
+  if (tiles.length === 0) return null;
+
+  return (
+    <Reveal delay={0.2} className={cn("relative", className)}>
+      <div
+        ref={row.ref}
+        onScroll={row.update}
+        className={cn(
+          "-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          manyTiles
+            ? "scroll-px-4 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+            : "sm:mx-0 sm:overflow-visible sm:px-0"
+        )}
+      >
+        <ul
+          aria-label={t.a11y.collections}
+          className={cn(
+            "flex snap-x snap-mandatory gap-3",
+            manyTiles ? "sm:gap-5" : cn("sm:grid sm:gap-5", tiles.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-4")
+          )}
+        >
+          {tiles.map((tile) => (
+            <li key={tile.id} className={cn("shrink-0 snap-start", manyTiles ? "sm:w-44 lg:w-48" : "sm:w-auto")}>
+              <CategoryTile
+                href={collectionPath(tile.id)}
+                label={tile.label}
+                initial={Array.from(tile.label.trim())[0]?.toLocaleUpperCase(locale) ?? ""}
+                count={tile.count}
+                cover={tile.cover}
+                showCount={ready}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {/*
+        The scrollbar is hidden and a mouse wheel only scrolls down, so from sm up a long row gets arrows
+        (only toward the side that has more). Phones swipe.
+      */}
+      {manyTiles && !row.atStart && <RowArrow direction={-1} label={t.a11y.prevCategories} onClick={() => row.scroll(-1)} />}
+      {manyTiles && !row.atEnd && <RowArrow direction={1} label={t.a11y.nextCategories} onClick={() => row.scroll(1)} />}
+    </Reveal>
+  );
+}
 
 /**
  * Bundled pictures for the four categories the shop started with (by id, so they survive a rename), so
@@ -201,11 +217,15 @@ const SKELETON_CARDS = 8;
  * never find something on Object.prototype.
  */
 const BUILT_IN_COVERS = new Map<string, string>([
+  // A model wearing a white kurti with hand-embroidered flowers (the gallery's street photo).
   ["kurti", coverKurti],
   ["dresses", coverDresses],
   ["undergarments", coverUndergarments],
   ["nightwear", coverNightwear],
 ]);
+
+/** Tall model photos are cropped to a square tile: keep the face and the embroidery in view. */
+const COVER_FOCUS = new Map<string, string>([[coverKurti, "50% 22%"]]);
 
 /**
  * A category's tile picture: the picture the owner uploaded for it, else its bundled cover, else the photo of
@@ -281,35 +301,23 @@ function RowArrow({ direction, label, onClick }: { direction: 1 | -1; label: str
 }
 
 type CategoryTileProps = {
+  /** The collection's page. */
+  href: string;
   label: string;
   /** Shown big on the placeholder when the category has no picture yet. */
   initial: string;
   count: number;
   cover: string | null;
-  active: boolean;
   showCount: boolean;
-  onSelect: () => void;
-  /** Width from sm up (the grid sets it for up to five tiles; a swipeable row needs a fixed one). */
-  className?: string;
 };
 
-/** A category filter shown as a photo card; the pink frame slides to the chosen one. */
-function CategoryTile({ label, initial, count, cover, active, showCount, onSelect, className }: CategoryTileProps) {
+/** A collection shown as a photo card; it opens the collection's own page. */
+export function CategoryTile({ href, label, initial, count, cover, showCount }: CategoryTileProps) {
   const { t } = useI18n();
-  const zoom = cn("transition-transform duration-700 ease-out-soft", active ? "scale-[1.06]" : "group-hover:scale-[1.06]");
+  const zoom = "transition-transform duration-700 ease-out-soft group-hover:scale-[1.06]";
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onSelect}
-      className={cn("group relative w-[7.25rem] shrink-0 snap-start text-left focus-visible:outline-none", className)}
-    >
-      <span
-        className={cn(
-          "relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-tint shadow-sm shadow-ink/5 transition-shadow duration-500 sm:aspect-square",
-          active ? "shadow-lg shadow-brand/25" : "group-hover:shadow-lg group-hover:shadow-brand/15"
-        )}
-      >
+    <a href={href} className="group relative block w-[7.25rem] text-left focus-visible:outline-none sm:w-auto">
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-tint shadow-sm shadow-ink/5 transition-shadow duration-500 group-hover:shadow-lg group-hover:shadow-brand/15 sm:aspect-square">
         {cover ? (
           <img
             src={cover}
@@ -318,6 +326,7 @@ function CategoryTile({ label, initial, count, cover, active, showCount, onSelec
             height={600}
             loading="lazy"
             decoding="async"
+            style={{ objectPosition: COVER_FOCUS.get(cover) }}
             className={cn("h-full w-full object-cover", zoom)}
           />
         ) : (
@@ -335,27 +344,19 @@ function CategoryTile({ label, initial, count, cover, active, showCount, onSelec
             <span className="mt-0.5 block text-xs font-medium text-white/80 sm:text-[13px]">{t.products.pieces(count)}</span>
           )}
         </span>
-        {active && (
-          <motion.span
-            layoutId="category-frame"
-            aria-hidden="true"
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="absolute inset-0 rounded-[1.5rem] ring-[3px] ring-inset ring-brand"
-          />
-        )}
       </span>
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -inset-1 rounded-[1.75rem] outline-accent group-focus-visible:outline-2"
       />
-    </button>
+    </a>
   );
 }
 
 /** A quiet stand-in with the same footprint as ProductCard (photo, name and price, category, link). */
-function SkeletonCard() {
+export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <li aria-hidden="true" className="motion-safe:animate-pulse">
+    <li aria-hidden="true" className={cn("motion-safe:animate-pulse", className)}>
       <div className="aspect-[4/5] rounded-[1.75rem] bg-tint" />
       <div className="mt-4 flex flex-col items-start gap-1.5 px-1 sm:flex-row sm:justify-between sm:gap-3">
         <div className="my-1 h-5 w-3/4 rounded-full bg-tint sm:h-6 sm:w-1/2" />
@@ -374,7 +375,7 @@ type ProductCardProps = {
   onOpen: (product: Product) => void;
 };
 
-function ProductCard({ product, categoryName, onOpen }: ProductCardProps) {
+export function ProductCard({ product, categoryName, onOpen }: ProductCardProps) {
   const { t, L } = useI18n();
   const { mode, priceOf } = usePricing();
   const name = L(product.name);

@@ -79,7 +79,7 @@ export default function Features() {
           </motion.dl>
 
           <Reveal delay={0.3}>
-            <LinkButton href="#coleccion" className="mt-10">
+            <LinkButton href="/#coleccion" className="mt-10">
               {t.benefits.cta}
             </LinkButton>
           </Reveal>

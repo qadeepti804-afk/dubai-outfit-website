@@ -26,6 +26,7 @@ import { categoryNameTaken, localText, randomSuffix, sameCategory, sameProduct, 
 import { useAdminI18n } from "./i18n";
 import { LangToggle } from "./LangToggle";
 import { ProductForm, type SaveOutcome } from "./ProductForm";
+import { OrdersTab } from "./OrdersTab";
 import { ProductsTab } from "./ProductsTab";
 import { SaleTab } from "./SaleTab";
 import { panelId, SectionTabs, tabId, TAB_IDS, type TabId } from "./SectionTabs";
@@ -653,6 +654,7 @@ export function Panel({ onUnauthorized, onLoggedOut, authEpoch }: Props) {
                 formKey={saleKey}
               />
             )}
+            {id === "orders" && <OrdersTab visible={tab === "orders"} onError={reportError} />}
           </section>
         ))}
       </main>

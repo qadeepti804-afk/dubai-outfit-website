@@ -7,7 +7,7 @@ export const es = {
   meta: {
     title: "Kurtis y ropa de la India en CDMX · Mayoreo y menudeo | Dubai Outfits",
     description:
-      "Kurtis bordados, vestidos, pijamas y ropa interior de la India. Mayoreo desde 6 piezas y menudeo. Cerca del Metro Lagunilla, Tepito, CDMX. Envíos a todo México.",
+      "Kurtis bordados a mano, vestidos, pijamas y ropa interior de la India. Mayoreo desde 6 piezas y menudeo. Cerca del Metro Lagunilla, Tepito, CDMX. Envíos a todo México.",
   },
 
   a11y: {
@@ -22,7 +22,7 @@ export const es = {
     closeMenu: "Cerrar menú",
     mobileMenu: "Menú móvil",
     mainNav: "Principal",
-    filterBy: "Filtrar por categoría",
+    collections: "Colecciones",
     prevCategories: "Ver categorías anteriores",
     nextCategories: "Ver más categorías",
     colorGroup: "Color",
@@ -32,6 +32,8 @@ export const es = {
     steps: "Pasos para hacer tu pedido",
     prevStep: "Paso anterior",
     nextStep: "Paso siguiente",
+    prevProducts: "Ver productos anteriores",
+    nextProducts: "Ver más productos",
   },
 
   announcement: {
@@ -59,11 +61,11 @@ export const es = {
 
   nav: {
     links: [
-      { label: "Colección", href: "#coleccion" },
-      { label: "El oficio", href: "#oficio" },
-      { label: "Galería", href: "#lookbook" },
-      { label: "Cómo pedir", href: "#como-pedir" },
-      { label: "Preguntas", href: "#faq" },
+      { label: "Colección", href: "/#coleccion" },
+      { label: "El oficio", href: "/#oficio" },
+      { label: "Galería", href: "/#lookbook" },
+      { label: "Cómo pedir", href: "/#como-pedir" },
+      { label: "Preguntas", href: "/#faq" },
     ],
     shopNow: "Comprar ahora",
     switchTo: "Switch to English",
@@ -76,7 +78,7 @@ export const es = {
     badgeCollection: "Nueva colección",
     headlineLead: "Kurtis de la India en una silueta que te",
     headlineAccent: "queda perfecta.",
-    body: "Kurtis con bordados florales, vestidos y pijamas traídos de la India. Cómodos para la oficina, elegantes para la fiesta y listos para cualquier día del año.",
+    body: "Kurtis con bordado a mano, vestidos y pijamas traídos de la India. Cómodos para la oficina, elegantes para la fiesta y listos para cualquier día del año.",
     ctaPrimary: "Comprar la colección",
     ctaSecondary: "Ver la galería",
     assurances: ["Pago por transferencia", "Envío gratis desde $1,000", "Cambios en 7 días"],
@@ -101,7 +103,7 @@ export const es = {
     description:
       "Cada pieza combina bordados llenos de color con cortes pensados para tu día real: trabajo, familia, amigas y celebraciones.",
     heroHours: "Detalle del bordado en el canesú",
-    heroTitleLead: "Bordado con detalle, ",
+    heroTitleLead: "Bordado a mano, ",
     heroTitleAccent: "pieza por pieza",
     heroBody:
       "Flores, grecas y colores vivos en cada kurti. Elegimos cada modelo por su bordado y su caída.",
@@ -127,7 +129,7 @@ export const es = {
         title: "Envío a todo México",
         text: "Despachamos en 48 h. Envío gratis desde $1,000 en la CDMX y entrega en 2 a 5 días hábiles.",
         cta: "Ver la colección",
-        ctaHref: "#coleccion",
+        ctaHref: "/#coleccion",
       },
     ],
   },
@@ -136,7 +138,7 @@ export const es = {
     eyebrow: "Colección 2026",
     titleLead: "Piezas que todas ",
     titleAccent: "quieren llevar.",
-    description: "Bordados florales, siluetas cómodas y colores pensados para cada ocasión.",
+    description: "Bordado a mano, siluetas cómodas y colores pensados para cada ocasión.",
     all: "Destacados",
     pieces: (n: number) => (n === 1 ? "1 pieza" : `${n} piezas`),
     colors: (n: number) => (n === 1 ? "1 color" : `${n} colores`),
@@ -180,6 +182,18 @@ export const es = {
 
   benefits: {
     cta: "Descubrir la colección",
+  },
+
+  collection: {
+    home: "Inicio",
+    breadcrumb: "Estás aquí",
+    back: "Volver a la tienda",
+    others: "Otras colecciones",
+    notFoundTitle: "No encontramos esta colección",
+    notFoundBody: "Puede que ya no esté disponible. Mira nuestras otras colecciones.",
+    metaTitle: (name: string) => `${name} · Mayoreo y menudeo | Dubai Outfits`,
+    metaDescription: (name: string) =>
+      `${name} de Dubai Outfits: kurtis y ropa de la India en CDMX. Mayoreo desde 6 piezas y menudeo. Pide por WhatsApp, envíos a todo México.`,
   },
 
   howTo: {
@@ -330,6 +344,8 @@ export const es = {
     /** "talla M, color Maroon", for the order message and the confirmation; "" when neither. */
     lineDetails: (size: string, color: string) =>
       [size && `talla ${size}`, color && `color ${color}`].filter(Boolean).join(", "),
+    /** The order's number in the WhatsApp message (the same code the shop sees in its order list). */
+    msgOrderCode: (code: string) => `Pedido #${code}`,
     missing: (n: number) =>
       n === 1 ? "Falta 1 pieza de este modelo para precio de mayoreo" : `Faltan ${n} piezas de este modelo para precio de mayoreo`,
     orderBlocked: (min: number) => `Para pedir al mayoreo, cada modelo necesita al menos ${min} piezas (puedes combinar tallas y colores).`,
@@ -373,7 +389,7 @@ export const en: Copy = {
   meta: {
     title: "Indian kurtis and clothing in Mexico City · Wholesale and retail | Dubai Outfits",
     description:
-      "Embroidered kurtis, dresses, nightwear and undergarments from India. Wholesale from 6 pieces and retail. Near Lagunilla Metro, Tepito, Mexico City. Shipping across Mexico.",
+      "Hand-embroidered kurtis, dresses, nightwear and undergarments from India. Wholesale from 6 pieces and retail. Near Lagunilla Metro, Tepito, Mexico City. Shipping across Mexico.",
   },
 
   a11y: {
@@ -388,7 +404,7 @@ export const en: Copy = {
     closeMenu: "Close menu",
     mobileMenu: "Mobile menu",
     mainNav: "Main",
-    filterBy: "Filter by category",
+    collections: "Collections",
     prevCategories: "Previous categories",
     nextCategories: "More categories",
     colorGroup: "Color",
@@ -398,6 +414,8 @@ export const en: Copy = {
     steps: "Steps to place your order",
     prevStep: "Previous step",
     nextStep: "Next step",
+    prevProducts: "Previous products",
+    nextProducts: "More products",
   },
 
   announcement: {
@@ -425,11 +443,11 @@ export const en: Copy = {
 
   nav: {
     links: [
-      { label: "Collection", href: "#coleccion" },
-      { label: "The craft", href: "#oficio" },
-      { label: "Lookbook", href: "#lookbook" },
-      { label: "How to order", href: "#como-pedir" },
-      { label: "FAQ", href: "#faq" },
+      { label: "Collection", href: "/#coleccion" },
+      { label: "The craft", href: "/#oficio" },
+      { label: "Lookbook", href: "/#lookbook" },
+      { label: "How to order", href: "/#como-pedir" },
+      { label: "FAQ", href: "/#faq" },
     ],
     shopNow: "Shop now",
     switchTo: "Cambiar a español",
@@ -442,7 +460,7 @@ export const en: Copy = {
     badgeCollection: "New collection",
     headlineLead: "Indian kurtis in a silhouette that",
     headlineAccent: " fits you perfectly.",
-    body: "Kurtis with floral embroidery, dresses and nightwear from India. Comfortable for the office, elegant for a night out, and ready for any day of the year.",
+    body: "Kurtis with hand embroidery, dresses and nightwear from India. Comfortable for the office, elegant for a night out, and ready for any day of the year.",
     ctaPrimary: "Shop the collection",
     ctaSecondary: "View the lookbook",
     assurances: ["Pay by bank transfer", "Free shipping over $1,000", "7-day returns"],
@@ -467,7 +485,7 @@ export const en: Copy = {
     description:
       "Every piece pairs colorful embroidery with cuts designed for your real day: work, family, friends, and celebrations.",
     heroHours: "Embroidery detail on the yoke",
-    heroTitleLead: "Detailed embroidery, ",
+    heroTitleLead: "Hand embroidered, ",
     heroTitleAccent: "piece by piece",
     heroBody:
       "Flowers, patterns and vivid colors on every kurti. We choose each style for its embroidery and drape.",
@@ -493,7 +511,7 @@ export const en: Copy = {
         title: "Shipping across Mexico",
         text: "We dispatch in 48 h. Free shipping over $1,000 in Mexico City, with delivery in 2 to 5 business days.",
         cta: "See the collection",
-        ctaHref: "#coleccion",
+        ctaHref: "/#coleccion",
       },
     ],
   },
@@ -502,7 +520,7 @@ export const en: Copy = {
     eyebrow: "Collection 2026",
     titleLead: "Pieces everyone ",
     titleAccent: "wants to wear.",
-    description: "Floral embroidery, comfortable silhouettes, and colors chosen for every occasion.",
+    description: "Hand embroidery, comfortable silhouettes, and colors chosen for every occasion.",
     all: "Featured",
     pieces: (n: number) => (n === 1 ? "1 piece" : `${n} pieces`),
     colors: (n: number) => (n === 1 ? "1 color" : `${n} colors`),
@@ -546,6 +564,18 @@ export const en: Copy = {
 
   benefits: {
     cta: "Explore the collection",
+  },
+
+  collection: {
+    home: "Home",
+    breadcrumb: "You are here",
+    back: "Back to the shop",
+    others: "Other collections",
+    notFoundTitle: "We couldn't find this collection",
+    notFoundBody: "It may no longer be available. Take a look at our other collections.",
+    metaTitle: (name: string) => `${name} · Wholesale and retail | Dubai Outfits`,
+    metaDescription: (name: string) =>
+      `${name} from Dubai Outfits: Indian kurtis and clothing in Mexico City. Wholesale from 6 pieces and retail. Order on WhatsApp, shipping across Mexico.`,
   },
 
   howTo: {
@@ -695,6 +725,8 @@ export const en: Copy = {
     /** "size M, color Maroon", for the order message and the confirmation; "" when neither. */
     lineDetails: (size: string, color: string) =>
       [size && `size ${size}`, color && `color ${color}`].filter(Boolean).join(", "),
+    /** The order's number in the WhatsApp message (the same code the shop sees in its order list). */
+    msgOrderCode: (code: string) => `Order #${code}`,
     missing: (n: number) =>
       n === 1 ? "1 more piece of this style for wholesale prices" : `${n} more pieces of this style for wholesale prices`,
     orderBlocked: (min: number) => `To order wholesale, each style needs at least ${min} pieces (you can mix sizes and colors).`,

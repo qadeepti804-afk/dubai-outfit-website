@@ -9,6 +9,7 @@ import { useI18n } from "../i18n/context";
 import { findCategory, offeredSizes, type Product } from "../lib/catalog";
 import { flyToBag } from "../lib/flyToBag";
 import { orderLink, resolveBag } from "../lib/order";
+import { existingOrderCode, orderCodeFor, saveOrder } from "../lib/orderSave";
 import { MAX_QTY, WHOLESALE_MIN_QTY, type UnitPrice } from "../lib/pricing";
 import { lockScroll } from "../lib/scrollLock";
 import { cn } from "../utils/cn";
@@ -158,6 +159,7 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
   const category = product ? findCategory(categories, product.category) : undefined;
   // Ordering straight from here skips the bag, so it must meet the wholesale minimum on its own.
   const directBlocked = wholesale && pieces < WHOLESALE_MIN_QTY;
+  const directItems = product ? [{ productId: product.id, size: chosenSize, color: chosenColor, qty: pieces }] : [];
 
   return (
     <AnimatePresence>
@@ -358,15 +360,17 @@ export default function ProductViewer({ product, onClose }: ProductViewerProps) 
                 </>
               ) : (
                 <a
-                  href={orderLink(
-                    resolveBag([{ productId: product.id, size: chosenSize, color: chosenColor, qty: pieces }], [product], priceOf),
-                    t,
-                    L,
-                    { mode, sale }
-                  )}
-                  // A sale that ended while the phone slept: show the new price instead of sending the old one.
+                  href={orderLink(resolveBag(directItems, [product], priceOf), t, L, { mode, sale }, existingOrderCode("direct", directItems))}
                   onClick={(event) => {
-                    if (!pricesCurrent()) event.preventDefault();
+                    // A sale that ended while the phone slept: show the new price instead of sending the old one.
+                    if (!pricesCurrent()) {
+                      event.preventDefault();
+                      return;
+                    }
+                    // Numbered and saved for the shop's order list, like an order from the bag.
+                    const code = orderCodeFor("direct", directItems);
+                    event.currentTarget.href = orderLink(resolveBag(directItems, [product], priceOf), t, L, { mode, sale }, code);
+                    saveOrder(code, mode, directItems);
                   }}
                   target="_blank"
                   rel="noopener noreferrer"

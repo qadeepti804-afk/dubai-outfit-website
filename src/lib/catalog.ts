@@ -132,6 +132,17 @@ export function offeredSizes(product: Pick<Product, "sizes" | "category">, categ
   return rule === "required" ? [...DEFAULT_SIZES] : [];
 }
 
+/**
+ * Badges the shop no longer uses, by their Spanish text (lowercase): since 2026-12-19 the owner says
+ * "hand embroidered" instead of "handmade". Older products show the new badge, and the admin page saves it.
+ */
+const RENAMED_BADGES = new Map<string, Localized>([["hecho a mano", { es: "Bordado a mano", en: "Hand embroidered" }]]);
+
+function renamedBadge(badge: Localized): Localized {
+  const renamed = RENAMED_BADGES.get(badge.es.trim().toLowerCase());
+  return renamed ? { ...renamed } : badge;
+}
+
 /* ───────────────────────── Flash sale ───────────────────────── */
 
 export type Sale = {
@@ -329,7 +340,7 @@ export function sanitizeProduct(input: unknown, categories: readonly CategoryDef
 
   if (isRecord(input.badge)) {
     const badge = cleanLocalized(input.badge, LIMITS.badge);
-    if (badge.es) product.badge = badge;
+    if (badge.es) product.badge = renamedBadge(badge);
   }
 
   const rating = Number(input.rating);

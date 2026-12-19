@@ -18,9 +18,17 @@
  *                             updatedAt} = what is stored now (nulls when nothing is)
  *   POST /api/admin/upload    raw WebP/JPEG/PNG bytes (max 4 MB) -> {url}
  *   GET  /media/products/...  product photos from R2
+ *
+ * Orders (D1, since 2026-12-19; see worker/orders.ts):
+ *   POST /api/orders                 {code, mode, items: [{productId, size, color, qty}]} -> 201 created / 200 exists;
+ *                                    400 invalid, 429 too_many_orders, 503 when there is no saved catalogue
+ *   GET  /api/admin/orders           ?status=&before= -> {orders, counts, nextBefore}
+ *   POST /api/admin/orders/status    {code, status} -> 204
+ *   POST /api/admin/orders/delete    {code} -> 204
  */
 import { sanitizeCatalogData, type CategoryDef, type Product } from "../src/lib/catalog";
 import { ADMIN_HEADERS, errorBody, HttpError, json, readBody, readJson, requireCsrfHeader, sleep, withHeaders } from "./http";
+import { createOrder, deleteOrder, listOrders, setOrderStatus } from "./orders";
 import { clearedSessionCookie, hasValidSession, passwordMatches, requireSession, sessionCookie } from "./session";
 import {
   cleanupAfterSave,
@@ -179,6 +187,31 @@ const adminRoutes: Routes = {
     },
   },
 
+  "/api/admin/orders": {
+    async GET(request, env) {
+      await requireSession(env, request);
+      return json(200, await listOrders(env.DB, new URL(request.url).searchParams));
+    },
+  },
+
+  "/api/admin/orders/status": {
+    async POST(request, env) {
+      await requireSession(env, request);
+      requireCsrfHeader(request);
+      await setOrderStatus(env.DB, await readJson(request, 4 * 1024));
+      return new Response(null, { status: 204 });
+    },
+  },
+
+  "/api/admin/orders/delete": {
+    async POST(request, env) {
+      await requireSession(env, request);
+      requireCsrfHeader(request);
+      await deleteOrder(env.DB, await readJson(request, 4 * 1024));
+      return new Response(null, { status: 204 });
+    },
+  },
+
   "/api/admin/upload": {
     async POST(request, env) {
       await requireSession(env, request);
@@ -214,6 +247,26 @@ async function productsRoute(request: Request, env: Env): Promise<Response> {
   }
 }
 
+/** POST /api/orders: the shop saves an order when the customer sends or copies it (see worker/orders.ts). */
+async function ordersRoute(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "POST") return json(405, errorBody("method_not_allowed"), { Allow: "POST" });
+  try {
+    // JSON only: a plain cross-site form cannot send it, and fetch from another site needs CORS, which this route never allows.
+    if ((request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json") {
+      throw new HttpError(415, "unsupported_type");
+    }
+    const body = await readJson(request, 16 * 1024);
+    const catalog = await readCatalog(env.BUCKET);
+    if (!catalog) throw new HttpError(503, "unavailable", "no saved catalogue");
+    const result = await createOrder(env.DB, body, catalog, Date.now());
+    return json(result === "created" ? 201 : 200, { ok: true }, { "Cache-Control": "no-store" });
+  } catch (error) {
+    if (error instanceof HttpError) return json(error.status, errorBody(error.code, error.detail), { "Cache-Control": "no-store" });
+    console.error("[api] /api/orders failed:", error instanceof Error ? error.message : error);
+    return json(500, errorBody("server_error"), { "Cache-Control": "no-store" });
+  }
+}
+
 async function adminRoute(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response> {
   const route = adminRoutes[pathname];
   if (!route) return json(404, errorBody("not_found"));
@@ -233,6 +286,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/products") return productsRoute(request, env);
+    if (pathname === "/api/orders") return ordersRoute(request, env);
     if (pathname.startsWith("/api/admin/")) return withHeaders(await adminRoute(request, env, ctx, pathname), ADMIN_HEADERS);
     if (pathname.startsWith("/api/")) return json(404, errorBody("not_found"));
     if (pathname.startsWith("/media/")) {

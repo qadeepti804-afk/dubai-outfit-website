@@ -62,12 +62,21 @@ export function formatPrice(amount: number, locale: string) {
 /**
  * The whole order typed out (for the WhatsApp message and the copy button), in the visitor's language:
  *   Hola, quiero hacer este pedido en Dubai Outfits:
+ *   Pedido #A7K3QF
+ *
  *   • Kurti Rosas de Encaje (talla M, color Maroon) × 2: $720
  *   Promoción: Venta de Posadas (-20%)
  *   Total: $720 MXN
  * Wholesale orders say so in the greeting, so the shop knows which prices the customer saw.
  */
-export function orderMessage(lines: BagLine[], t: Copy, L: (value: Localized) => string, pricing: { mode: PriceMode; sale: Sale | null }) {
+export function orderMessage(
+  lines: BagLine[],
+  t: Copy,
+  L: (value: Localized) => string,
+  pricing: { mode: PriceMode; sale: Sale | null },
+  /** The saved order's number (see lib/orderSave.ts); left out, the message has none. */
+  code?: string
+) {
   const wholesale = pricing.mode === "wholesale";
   const tbd = (wholesale ? t.mode.priceTbd : t.bag.priceTbd).toLowerCase();
   const { total, hasUnpriced } = bagTotal(lines);
@@ -87,10 +96,17 @@ export function orderMessage(lines: BagLine[], t: Copy, L: (value: Localized) =>
   if (hasUnpriced) totalLine = total > 0 ? `${totalLine} ${t.bag.totalTbd}` : `${t.bag.total}: ${tbd}`;
 
   const greeting = wholesale ? t.bag.msgGreetingWholesale : t.bag.msgGreeting;
-  return [greeting, "", ...rows, "", ...promo, totalLine, "", t.bag.msgClosing].join("\n");
+  const number = code ? [t.bag.msgOrderCode(code)] : [];
+  return [greeting, ...number, "", ...rows, "", ...promo, totalLine, "", t.bag.msgClosing].join("\n");
 }
 
 /** The same order as a WhatsApp link that opens the chat with the message typed out. */
-export function orderLink(lines: BagLine[], t: Copy, L: (value: Localized) => string, pricing: { mode: PriceMode; sale: Sale | null }) {
-  return whatsappFor(orderMessage(lines, t, L, pricing));
+export function orderLink(
+  lines: BagLine[],
+  t: Copy,
+  L: (value: Localized) => string,
+  pricing: { mode: PriceMode; sale: Sale | null },
+  code?: string
+) {
+  return whatsappFor(orderMessage(lines, t, L, pricing, code));
 }

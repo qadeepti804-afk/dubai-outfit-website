@@ -3,8 +3,9 @@ import { bindings, type CloudflareConfig } from "cf/config";
 /**
  * Cloudflare setup for the Dubai Outfits shop.
  * - The built site (dist/) is served as static assets: free and unlimited.
- * - worker/index.ts runs only for /api/* (admin + product list) and /media/* (product photos).
+ * - worker/index.ts runs only for /api/* (admin, product list, orders) and /media/* (product photos).
  * - BUCKET (R2) holds the saved catalogue (catalog/products.json) and the photos (products/...).
+ * - DB (D1 "dubai-outfits-orders") holds the saved orders (worker/orders.ts creates its two tables).
  * - Secret values are set outside this file: .dev.vars locally, `cf deploy --secrets-file` or
  *   `cf workers secrets update` in production.
  */
@@ -27,6 +28,7 @@ export default {
     env: {
       ASSETS: bindings.assets(),
       BUCKET: bindings.r2({ name: "dubai-outfits-catalog" }),
+      DB: bindings.d1({ name: "dubai-outfits-orders", id: "d9b5c6ab-7439-44fc-83ca-1a0aa88ab881" }),
       ADMIN_PASSWORD: bindings.secret(),
       ADMIN_SESSION_SECRET: bindings.secret(),
     },

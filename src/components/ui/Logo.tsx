@@ -11,7 +11,7 @@ export function Logo({ className, tone = "dark" }: LogoProps) {
 
   return (
     <a
-      href="#inicio"
+      href="/#inicio"
       aria-label={t.a11y.logoHome}
       className={cn(
         "whitespace-nowrap font-display text-[1.55rem] leading-none",

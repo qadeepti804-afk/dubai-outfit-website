@@ -82,7 +82,7 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Bordado", en: "Embroidered" },
+    badge: { es: "Bordado a mano", en: "Hand embroidered" },
     image: productImage("05-rosas-encaje", photo(36043525, 720, 900)),
     imageAlt: {
       es: "Kurti blanco con rosas rojas y flores azules bordadas y encaje en cintura y bajo",
@@ -100,7 +100,7 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Bordado", en: "Embroidered" },
+    badge: { es: "Bordado a mano", en: "Hand embroidered" },
     image: productImage("06-rayas-marino", photo(39287856, 720, 900)),
     imageAlt: {
       es: "Kurti de rayas azul marino y blanco con bordado blanco en medallones y flores",
@@ -118,7 +118,7 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Bordado", en: "Embroidered" },
+    badge: { es: "Bordado a mano", en: "Hand embroidered" },
     image: productImage("07-rojo-chikankari", photo(10630569, 720, 900)),
     imageAlt: {
       es: "Kurti rojo con bordado blanco en pechera geométrica y flores",
@@ -136,7 +136,7 @@ export const products: Product[] = [
     category: "kurti",
     price: 450,
     sizes: ["M", "L", "XL"],
-    badge: { es: "Bordado", en: "Embroidered" },
+    badge: { es: "Bordado a mano", en: "Hand embroidered" },
     image: productImage("08-cielo-rayas", photo(20407194, 720, 900)),
     imageAlt: {
       es: "Kurti azul cielo de rayas finas con bordado floral blanco en escote y falda",
@@ -286,8 +286,9 @@ export const products: Product[] = [
 
 /** Hrefs alineados por índice con copy.footer.shopLinks / helpLinks. */
 export const footerLinkHrefs = {
-  shop: ["#coleccion", "#coleccion", "#coleccion", "#lookbook", "#coleccion"],
-  help: ["#faq", "#faq", "#faq", "#faq", "#faq"],
+  // Kurtis, dresses and nightwear open their collection pages (built-in category ids).
+  shop: ["/coleccion/kurti", "/coleccion/dresses", "/coleccion/nightwear", "/#lookbook", "/#coleccion"],
+  help: ["/#faq", "/#faq", "/#faq", "/#faq", "/#faq"],
 };
 
 /** Only bank transfer for now (confirmed 2026-12-18); add methods here when the shop accepts more. */

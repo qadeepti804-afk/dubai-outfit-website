@@ -5,7 +5,7 @@ export const BADGE_PRESETS = [
   { es: "Nuevo", en: "New" },
   { es: "Más vendido", en: "Best seller" },
   { es: "Oferta", en: "Sale" },
-  { es: "Bordado", en: "Embroidered" },
+  { es: "Bordado a mano", en: "Hand embroidered" },
 ] as const;
 
 /** The shop's address, for the WhatsApp message announcing a sale. */
@@ -48,7 +48,40 @@ const es = {
     products: "Productos",
     categories: "Categorías",
     sale: "Promoción",
+    orders: "Pedidos",
     saleLive: "en vivo",
+  },
+
+  orders: {
+    title: "Pedidos",
+    intro:
+      "Cada pedido que una clienta envía o copia desde la bolsa. El número (#…) es el mismo que aparece en su mensaje de WhatsApp. No se guarda ningún dato de la clienta.",
+    refresh: "Actualizar",
+    all: "Todos",
+    status: { pending: "Pendiente", paid: "Pagado", shipped: "Enviado", cancelled: "Cancelado" },
+    statusLabel: "Estado",
+    retail: "Menudeo",
+    wholesale: "Mayoreo",
+    sale: (pct: number) => `Promoción -${pct}%`,
+    total: "Total",
+    each: "c/u",
+    priceTbd: "precio por confirmar",
+    size: "Talla",
+    color: "Color",
+    oneSize: "Unitalla",
+    empty: "Todavía no hay pedidos.",
+    emptyFiltered: "No hay pedidos con este estado.",
+    more: "Ver más pedidos",
+    delete: "Eliminar pedido",
+    statusSaved: (code: string, status: string) => `Pedido #${code}: ${status}.`,
+    deleted: (code: string) => `Pedido #${code} eliminado.`,
+    error: "No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.",
+    confirmDelete: {
+      title: "¿Eliminar este pedido?",
+      text: (code: string) => `El pedido #${code} se borrará de la lista. El chat de WhatsApp no cambia. Esto no se puede deshacer.`,
+      confirm: "Sí, eliminar",
+      cancel: "No, conservar",
+    },
   },
 
   list: {
@@ -408,7 +441,40 @@ const en: AdminCopy = {
     products: "Products",
     categories: "Categories",
     sale: "Sale",
+    orders: "Orders",
     saleLive: "live",
+  },
+
+  orders: {
+    title: "Orders",
+    intro:
+      "Every order a customer sends or copies from the bag. The number (#…) is the same one shown in their WhatsApp message. No customer details are stored.",
+    refresh: "Refresh",
+    all: "All",
+    status: { pending: "Pending", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" },
+    statusLabel: "Status",
+    retail: "Retail",
+    wholesale: "Wholesale",
+    sale: (pct: number) => `Sale -${pct}%`,
+    total: "Total",
+    each: "each",
+    priceTbd: "price to be confirmed",
+    size: "Size",
+    color: "Color",
+    oneSize: "One size",
+    empty: "No orders yet.",
+    emptyFiltered: "No orders with this status.",
+    more: "Show more orders",
+    delete: "Delete order",
+    statusSaved: (code: string, status: string) => `Order #${code}: ${status}.`,
+    deleted: (code: string) => `Order #${code} deleted.`,
+    error: "Couldn't update. Check your connection and try again.",
+    confirmDelete: {
+      title: "Delete this order?",
+      text: (code: string) => `Order #${code} will be removed from the list. The WhatsApp chat doesn't change. This can't be undone.`,
+      confirm: "Yes, delete",
+      cancel: "No, keep it",
+    },
   },
 
   list: {

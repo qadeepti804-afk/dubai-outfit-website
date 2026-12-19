@@ -63,13 +63,13 @@ export default function Hero() {
           </Reveal>
           <Reveal onLoad delay={0.75} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Magnetic>
-              <LinkButton href="#coleccion" className="h-14 px-8 shadow-lg shadow-ink/20">
+              <LinkButton href="/#coleccion" className="h-14 px-8 shadow-lg shadow-ink/20">
                 {t.hero.ctaPrimary}
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
               </LinkButton>
             </Magnetic>
             <a
-              href="#lookbook"
+              href="/#lookbook"
               className="font-medium underline decoration-on-hero/30 underline-offset-[6px] transition-colors hover:decoration-on-hero"
             >
               {t.hero.ctaSecondary}

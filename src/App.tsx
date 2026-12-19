@@ -16,6 +16,8 @@ import Toast from "./components/Toast";
 import CartDrawer from "./components/CartDrawer";
 import WhatsAppFab from "./components/WhatsAppFab";
 import PalettePicker from "./components/PalettePicker";
+import CollectionPage from "./components/CollectionPage";
+import { RouterProvider, useRouter } from "./lib/router";
 
 function SkipLink() {
   const { t } = useI18n();
@@ -29,37 +31,54 @@ function SkipLink() {
   );
 }
 
+/** The home page, or one collection's page (/coleccion/<id>). Header, footer and bag are shared. */
+function Page() {
+  const { route } = useRouter();
+  if (route.name === "collection") {
+    return (
+      <main id="contenido">
+        <CollectionPage key={route.id} id={route.id} />
+      </main>
+    );
+  }
+  return (
+    <main id="contenido">
+      <Hero />
+      <Ticker />
+      <Products />
+      <Features />
+      <Lookbook />
+      <HowToOrder />
+      <FAQ />
+    </main>
+  );
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <I18nProvider>
-        <CatalogProvider>
-          {/* Retail/wholesale and the live flash sale; the bag follows the mode, so it sits inside. */}
-          <PricingProvider>
-            <CartProvider>
-              <SkipLink />
-              <AnnouncementBar />
-              <Navbar />
+      <RouterProvider>
+        <I18nProvider>
+          <CatalogProvider>
+            {/* Retail/wholesale and the live flash sale; the bag follows the mode, so it sits inside. */}
+            <PricingProvider>
+              <CartProvider>
+                <SkipLink />
+                <AnnouncementBar />
+                <Navbar />
 
-              <main id="contenido">
-                <Hero />
-                <Ticker />
-                <Products />
-                <Features />
-                <Lookbook />
-                <HowToOrder />
-                <FAQ />
-              </main>
+                <Page />
 
-              <Footer />
-              <CartDrawer />
-              <Toast />
-              <WhatsAppFab />
-              <PalettePicker />
-            </CartProvider>
-          </PricingProvider>
-        </CatalogProvider>
-      </I18nProvider>
+                <Footer />
+                <CartDrawer />
+                <Toast />
+                <WhatsAppFab />
+                <PalettePicker />
+              </CartProvider>
+            </PricingProvider>
+          </CatalogProvider>
+        </I18nProvider>
+      </RouterProvider>
     </MotionConfig>
   );
 }

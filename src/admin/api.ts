@@ -3,6 +3,7 @@
  * cookie, so this file never sees or stores any secret.
  */
 import type { CatalogData, CategoryDef, Product, Sale } from "../lib/catalog";
+import type { OrderPage, OrderStatus } from "../lib/orders";
 
 /** What the server holds. Every field is null when nothing has been saved yet (the shop shows its built-in list). */
 export type CatalogState = {
@@ -145,5 +146,33 @@ export function uploadPhoto(photo: Blob, onProgress?: (fraction: number) => void
     xhr.ontimeout = () => reject(new ApiError(0, { error: "network" }));
     xhr.timeout = 120_000;
     xhr.send(photo);
+  });
+}
+
+/* ───────────────────────── Orders (Pedidos) ───────────────────────── */
+
+/** Newest first, 50 at a time; `status` null = every status, `before` = the previous page's nextBefore. */
+export async function getOrders(status: OrderStatus | null, before: number | null): Promise<OrderPage> {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (before !== null) params.set("before", String(before));
+  const query = params.toString();
+  const response = await request(`/api/admin/orders${query ? `?${query}` : ""}`);
+  return (await response.json()) as OrderPage;
+}
+
+export async function setOrderStatus(code: string, status: OrderStatus): Promise<void> {
+  await request("/api/admin/orders/status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...CSRF_HEADER },
+    body: JSON.stringify({ code, status }),
+  });
+}
+
+export async function deleteOrder(code: string): Promise<void> {
+  await request("/api/admin/orders/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...CSRF_HEADER },
+    body: JSON.stringify({ code }),
   });
 }

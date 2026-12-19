@@ -179,7 +179,7 @@ export default function Footer() {
               </motion.li>
             ))}
           </motion.ul>
-          <a href="#inicio" className={`group inline-flex items-center gap-1.5 ${linkClass}`}>
+          <a href="/#inicio" className={`group inline-flex items-center gap-1.5 ${linkClass}`}>
             {t.footer.backToTop}
             <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1" aria-hidden="true" />
           </a>
